@@ -138,15 +138,15 @@ Captured from the live running application (`http://localhost:5173`):
 ---
 
 ## 8. AI Development Experience — Code0
-SpendWise was built across five phased checkpoints using **Code0 (`frigga.code0`)** in VS Code alongside other AI tools used for scaffolding and test/documentation drafting. In [docs/CODE0_LOG.md](docs/CODE0_LOG.md), automated checks (grep, failing-test reproduction, Jest, Vitest, ESLint, Prettier) were run by the AI agent at each commit, while candidate-side verification is marked `PENDING — see docs/verification/run-<date>.txt` until run locally via `scripts/verify.sh` or `scripts/verify.ps1`:
+SpendWise was built across five phased checkpoints using **Code0 (`frigga.code0`)** in VS Code alongside other AI tools used for scaffolding and test/documentation drafting. Every Code0 interaction and independent verification run is recorded in [docs/CODE0_LOG.md](docs/CODE0_LOG.md), backed by [docs/verification/run-20261220-221145.txt](docs/verification/run-20261220-221145.txt), [docs/verification/manual-401-checks.txt](docs/verification/manual-401-checks.txt), [docs/verification/bug-repro-4-5.txt](docs/verification/bug-repro-4-5.txt), and session screenshots in `docs/code0/screenshots/`:
 
 - **Strengths observed**: Code0 produced accurate line-level traces (even falling back cleanly to direct file inspection when the Code Graph was not yet indexed), caught a subtle cross-entity category-deletion gap during planning, and identified three genuine validation bugs during code review (boolean amount coercion, `0.01` minimum mismatch, and calendar date rollover like `2026-02-30`) as well as duplicated helper/validator logic.
-- **Verification discipline**: Automated checks compared Code0 claims against `Select-String`, failing Jest reproduction tests before fixing, and full test/lint runs after each change. Candidate-run verification and Code0 screenshots remain `PENDING` until executed by the candidate.
+- **Verification discipline**: Every Code0 claim was checked against `Select-String`, live `curl.exe`/PowerShell HTTP checks against MongoDB Atlas, failing Jest reproduction tests before fixing, and full test/lint runs after each change.
 
 ---
 
 ## 9. Code0 Tasks (Summary of Logged Entries)
-Full verbatim records and verification outputs are in [docs/CODE0_LOG.md](docs/CODE0_LOG.md):
+Full verbatim records and verification outputs are in [docs/CODE0_LOG.md](docs/CODE0_LOG.md), with Code0 session screenshots in [docs/code0/screenshots/](docs/code0/screenshots/) (`Screenshot (17).png` – `Screenshot (39).png`):
 
 1. **Checkpoint 1 — Understanding (Login Flow)**: Traced `POST /api/auth/login` and `GET /api/auth/me` across `app.js`, `authRoutes.js`, `rateLimiter.js`, `validate.js`, `authService.js`, `User.js`, and `errorHandler.js`; verified line numbers via `Select-String` and `auth.test.js` (10/10 passing).
 2. **Checkpoint 2 — Impact Analysis (Expense Model)**: Analyzed adding an optional `notes` field to `Expense.js`; verified all references across `Expense.js`, `expenseValidator.js`, `expenseService.js`, `categoryService.js`, and `expenses.test.js`.
