@@ -66,8 +66,13 @@ FriggaCloud/
     ├── ARCHITECTURE.md
     ├── INTERVIEW_NOTES.md
     ├── CODE0_LOG.md
-    ├── code0/              # Checkpoint briefs (1–5)
-    └── screenshots/        # Browser verification screenshots
+    ├── SETUP_ATLAS.md
+    ├── code0/              # Checkpoint briefs (1–5) & screenshots/
+    ├── screenshots/        # Browser verification screenshots
+    └── verification/       # Candidate verification guide & bug reproduction steps
+└── scripts/
+    ├── verify.sh           # Unix/Git Bash verification script
+    └── verify.ps1          # Windows PowerShell verification script
 ```
 
 ---
@@ -75,8 +80,8 @@ FriggaCloud/
 ## 5. Setup & Installation
 
 ### Prerequisites
-- Node.js 18+ (tested on Node v26.13.1)
-- MongoDB 6+ (local `mongod` or MongoDB Atlas URI)
+- Node.js 18+ (run `node -v` and fill in your local version here)
+- MongoDB 6+ (local `mongod` or MongoDB Atlas — see [docs/SETUP_ATLAS.md](docs/SETUP_ATLAS.md))
 
 ### Steps
 1. **Install backend dependencies**:
@@ -133,10 +138,10 @@ Captured from the live running application (`http://localhost:5173`):
 ---
 
 ## 8. AI Development Experience — Code0
-SpendWise was built across five phased checkpoints using **Code0 (`frigga.code0`)** in VS Code alongside other AI tools used for scaffolding and test/documentation drafting. Every Code0 interaction was independently verified against the codebase and test suite in [docs/CODE0_LOG.md](docs/CODE0_LOG.md):
+SpendWise was built across five phased checkpoints using **Code0 (`frigga.code0`)** in VS Code alongside other AI tools used for scaffolding and test/documentation drafting. In [docs/CODE0_LOG.md](docs/CODE0_LOG.md), automated checks (grep, failing-test reproduction, Jest, Vitest, ESLint, Prettier) were run by the AI agent at each commit, while candidate-side verification is marked `PENDING — see docs/verification/run-<date>.txt` until run locally via `scripts/verify.sh` or `scripts/verify.ps1`:
 
 - **Strengths observed**: Code0 produced accurate line-level traces (even falling back cleanly to direct file inspection when the Code Graph was not yet indexed), caught a subtle cross-entity category-deletion gap during planning, and identified three genuine validation bugs during code review (boolean amount coercion, `0.01` minimum mismatch, and calendar date rollover like `2026-02-30`) as well as duplicated helper/validator logic.
-- **Verification discipline**: Every Code0 claim was checked with `Select-String`, failing Jest reproduction tests before fixing, and full test/lint runs after each change.
+- **Verification discipline**: Automated checks compared Code0 claims against `Select-String`, failing Jest reproduction tests before fixing, and full test/lint runs after each change. Candidate-run verification and Code0 screenshots remain `PENDING` until executed by the candidate.
 
 ---
 
@@ -202,3 +207,4 @@ npm run build
 - **No category rename endpoint**: Users can create and delete unused categories, but renaming an existing category is not yet exposed.
 - **Single currency (`USD`)**: Frontend formatting (`client/src/utils/format.js`) currently formats amounts in `USD` without per-user currency preferences.
 - **Local MongoDB service**: No persistent `mongod` service was running on port `27017` in the assessment environment, so live browser verification and `npm run seed` were executed against an in-memory `mongodb-memory-server` instance rather than an external `mongod`.
+<!-- Candidate note: Update this Known Limitations item after testing against your real MongoDB Atlas database (see docs/SETUP_ATLAS.md). -->

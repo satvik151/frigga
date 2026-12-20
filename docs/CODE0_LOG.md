@@ -1,6 +1,6 @@
 # Code0 Usage Log
 
-This log records genuine Code0 (`frigga.code0`) sessions and independent verification performed during development of SpendWise.
+This log records Code0 (`frigga.code0`) sessions during SpendWise development, separating automated checks run by the AI agent from candidate verification (`PENDING` until the candidate runs `scripts/verify.sh` or `scripts/verify.ps1`).
 
 ---
 
@@ -24,10 +24,10 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   > Error-handling paths: asyncHandler.js, ApiError.js, errorHandler.js (Zod 400, Mongoose ValidationError/CastError 400, 11000 409, JWT/TokenExpired 401, 500), notFound.js (404).
   >
   > Verification: server/tests/auth.test.js:49, server/tests/setup.js."
-- **What was independently verified**:
-  - Verified at commit `0b3025e` using `Select-String` across `server/src/app.js`, `authRoutes.js`, `authValidator.js`, `authController.js`, `authService.js`, `auth.js`, and `tests/auth.test.js` — every file path, line number (`app.js:28`, `authRoutes.js:11-12`, `authValidator.js:22`, `authService.js:43`, `auth.js:7`, `auth.test.js:49`), and behavior matched the codebase.
-  - Ran `npm test` (`jest --runInBand`) in `server/`: 10/10 tests in `tests/auth.test.js` passed.
-  - Live `curl` / Postman verification against local MongoDB: *to verify by candidate*.
+- **Automated checks (AI agent)**:
+  - Commit `0b3025e`: `Select-String` across `server/src/app.js`, `authRoutes.js`, `authValidator.js`, `authController.js`, `authService.js`, `auth.js`, and `tests/auth.test.js` matched every cited file path and line number (`app.js:28`, `authRoutes.js:11-12`, `authValidator.js:22`, `authService.js:43`, `auth.js:7`, `auth.test.js:49`).
+  - `npm test` (`jest --runInBand`) in `server/`: `PASS tests/auth.test.js` — 10/10 tests passed.
+- **Candidate verification**: PENDING — see `docs/verification/run-<date>.txt` (run `scripts/verify.sh` or `scripts/verify.ps1`).
 - **Final outcome**: Useful and accurate trace. Code0 noted that the Code Graph was not indexed yet and fell back to direct file tracing, accurately mapping the full auth request lifecycle.
 
 ---
@@ -48,10 +48,9 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   > - `server/src/app.js` (L32: no changes needed)
   > - `server/tests/expenses.test.js` (CRUD test L26-52 and validation test L61-76 should add `notes` cases)
   > - Indirect references: `server/src/services/categoryService.js` (L2, L21-34 `Expense.countDocuments()`)"
-- **What was independently verified**:
-  - Verified at commit `558690c` using `Select-String -Pattern "Expense"` across `server/src/` and `server/tests/`.
-  - Confirmed all cited file paths, line numbers (`Expense.js:5,47-48,50,52`, `expenseValidator.js:6,27,49,55`, `expenseService.js:24,35,93,104`, `expenseRoutes.js:16-20`, `app.js:32`, `categoryService.js:2,27`), and pass-through behavior in `expenseService.js` and `expenseController.js`.
-  - Candidate's own local `Select-String` / `rg` run: *to verify by candidate* (verified here by assistant).
+- **Automated checks (AI agent)**:
+  - Commit `558690c`: `Select-String -Pattern "Expense"` across `server/src/` and `server/tests/` confirmed all cited file paths, line numbers (`Expense.js:5,47-48,50,52`, `expenseValidator.js:6,27,49,55`, `expenseService.js:24,35,93,104`, `expenseRoutes.js:16-20`, `app.js:32`, `categoryService.js:2,27`), and pass-through behavior.
+- **Candidate verification**: PENDING — see `docs/verification/run-<date>.txt` (run `scripts/verify.sh` or `scripts/verify.ps1`).
 - **Final outcome**: Accurate and actionable impact analysis. Correctly identified that only `Expense.js`, `expenseValidator.js`, and `expenses.test.js` would require edits while controller/route/service pass-through remains intact.
 
 ---
@@ -75,14 +74,15 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   >
   > Update server/src/services/categoryService.js so a category with any budget cannot be deleted, preventing dangling budget references; preserve the existing 409 behavior for categories in use.
   > Add server/tests/budgets.test.js ... Modify server/tests/categories.test.js to cover the category-deletion guard."
-- **What was independently verified**:
-  - Implemented Phase 3 (`budgets` + `dashboard` aggregation) and compared against Code0's plan.
-  - **Real differences noted**:
-    1. Code0 planned `PUT /api/budgets`, `GET /api/budgets`, `GET /api/budgets/status`, and `DELETE /api/budgets/:id`; the implementation includes all 4 and also aliases `POST /api/budgets` to `upsertBudget` for convenience.
-    2. `GET /api/budgets` and `GET /api/budgets/status` default `month` to the current UTC `YYYY-MM` when omitted (instead of requiring `?month=` on every call).
+- **Automated checks (AI agent)**:
+  - Commits `21230d3`, `567b662`, `495bad8`: Implemented Phase 3 (`budgets` + `dashboard` aggregation) and compared against Code0's plan.
+  - Real differences noted:
+    1. Implementation aliases `POST /api/budgets` to `upsertBudget` alongside `PUT /api/budgets`.
+    2. `GET /api/budgets` and `GET /api/budgets/status` default `month` to the current UTC `YYYY-MM` when omitted.
     3. Status rows also include `_id` and `month`, and round `spent`, `remaining`, and `percentUsed` to 2 decimal places.
-    4. Code0's recommendation to add a `Budget.countDocuments()` deletion guard in `categoryService.js` and test it in `categories.test.js` was adopted directly.
-  - Ran `npm test` (`jest --runInBand`), `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 24/24 tests passed** (`auth`, `categories`, `expenses`, `budgets`, `dashboard`), lint & formatting clean.
+    4. Adopted Code0's `Budget.countDocuments()` deletion guard in `categoryService.js` and tested it in `categories.test.js`.
+  - `npm test` (`jest --runInBand`), `npm run lint`, and `npm run format:check` in `server/`: 5/5 suites, 24/24 tests passed, lint & formatting clean.
+- **Candidate verification**: PENDING — see `docs/verification/run-<date>.txt` (run `scripts/verify.sh` or `scripts/verify.ps1`).
 - **Final outcome**: Very useful plan. Code0 caught the cross-entity category deletion guard (`Budget` referencing `Category`) before implementation, and its route/threshold design aligned cleanly with the codebase.
 
 ---
@@ -100,10 +100,10 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   > 5. Reversed date ranges (`?startDate=2026-12-31&endDate=2026-01-01`) are accepted and return empty results instead of 400.
   > 6. Out-of-range pages (`?page=999`) return `page: 999, totalPages: 1, data: []`.
   > Authorization: I found no cross-user access flaw in these paths."
-- **What was independently verified**:
-  - Added a reproducing test in `server/tests/expenses.test.js` (`rejects boolean amounts, sub-cent amounts (< 0.01), and impossible calendar dates`) and ran `npx jest tests/expenses.test.js`: **FAILED as expected** (`POST /api/expenses` with `amount: true` returned `201` instead of `400`).
-  - Fixed findings 1, 2, 3, and 5 in `server/src/validators/expenseValidator.js` (`strictAmountSchema`, `parseStrictDate`, `isValidCalendarDate`) and `server/src/services/expenseService.js` (strict date parsing + `startDate > endDate` 400 check). Kept finding 6 (`?page=999` returning empty `data`) as standard REST pagination behavior.
-  - Re-ran `npm test`, `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 25/25 tests passed**, lint & formatting clean.
+- **Automated checks (AI agent)**:
+  - Pre-fix commit `2aac3f2` + test from `009a328`: `npx jest tests/expenses.test.js` failed as expected (`POST /api/expenses` with `amount: true` returned `201` instead of `400`).
+  - Fix commit `762ccbc` + test commit `009a328`: Fixed findings 1, 2, 3, and 5 in `expenseValidator.js` and `expenseService.js` (kept finding 6 as standard REST pagination). `npm test`, `npm run lint`, and `npm run format:check` in `server/`: 5/5 suites, 25/25 tests passed, lint & formatting clean.
+- **Candidate verification**: PENDING — see `docs/verification/run-<date>.txt` and `docs/verification/reproduce-bugs.md`.
 - **Final outcome**: High-value review. Three genuine validation bugs (boolean coercion, `0.01` min mismatch, calendar date rollover) and reversed date-range handling were reproduced with a failing test and fixed.
 
 ---
@@ -122,8 +122,8 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   > 2. Reuse the strict money schema used by expenses (`expenseValidator.js:34-52`) for budget limits (`budgetValidator.js:21-26`). Prefer extracting it to a shared validator module rather than importing one endpoint's validator into another.
   > 3. Align the budget validation minimum and message with `models/Budget.js:20-24`: require at least `0.01`, not merely a positive value.
   > Focused Jest/Supertest cases: extend `expenses.test.js` ownership test for updating an expense to another user's category, add `budgets.test.js` cases for `0.01`, `'25.50'`, `true`, `null`, `''`, `0`, `0.001`, and an upsert regression check."
-- **What was independently verified**:
-  - Added failing test `enforces strict numeric limits on budget upsert and preserves existing limit on invalid update` in `server/tests/budgets.test.js` and ran `npx jest tests/budgets.test.js`: **FAILED as expected** (`limit: true` returned `200` instead of `400`).
-  - Extracted `server/src/services/categoryAccess.js` (`ensureUserCategory`) and `server/src/validators/common.js` (`createStrictMoneySchema`, `objectIdRegex`), updated `expenseService.js`, `budgetService.js`, `expenseValidator.js`, and `budgetValidator.js`, and added the foreign-category update ownership test in `server/tests/expenses.test.js`.
-  - Re-ran `npm test`, `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 26/26 tests passed**, lint & formatting clean.
+- **Automated checks (AI agent)**:
+  - Pre-fix commit `57c6815` + test from `9cdc450`: `npx jest tests/budgets.test.js` failed as expected (`PUT /api/budgets` with `limit: true` returned `200` instead of `400`).
+  - Refactor commit `6d3f4e9` + test commit `9cdc450`: Extracted `server/src/services/categoryAccess.js` (`ensureUserCategory`) and `server/src/validators/common.js` (`createStrictMoneySchema`, `objectIdRegex`), updated services/validators, and added ownership + budget validation tests. `npm test`, `npm run lint`, and `npm run format:check` in `server/`: 5/5 suites, 26/26 tests passed, lint & formatting clean.
+- **Candidate verification**: PENDING — see `docs/verification/run-<date>.txt` and `docs/verification/reproduce-bugs.md`.
 - **Final outcome**: Clean, accurate refactor and bug fix. Eliminated service/validator duplication and closed the `budgetValidator.js` boolean/sub-cent coercion gap.

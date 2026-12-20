@@ -1,23 +1,20 @@
-# Code0 Checkpoint 5 — Debugging & Refactor Investigation
+# Code0 Checkpoint 5 — Prompt and Verification Plan (Debugging & Refactor)
 
-## Goal
-Use Code0 (`frigga.code0`) to investigate a genuine rough spot in the backend (`server/src/`) and propose a clean refactor + bug fix, then confirm with tests.
+## Objective
+Use Code0 (`frigga.code0`) to investigate duplicated service/validator logic and budget limit validation inconsistencies, then confirm the refactor and fix with tests.
 
-## Which Code0 Feature to Use
+## Code0 Feature
 - **Debugging / Refactoring Analysis** in Code0 Chat (with `@workspace`).
 
-## Exact Question to Ask Code0
+## Prompt
 > "Investigate `server/src/services/expenseService.js`, `server/src/services/budgetService.js`, and `server/src/validators/budgetValidator.js` for:
 > 1. Duplicated category-ownership helper logic across services that should be extracted into a shared function.
 > 2. Any validation inconsistencies in `budgetValidator.js` compared to `expenseValidator.js` and `models/Budget.js` (e.g., `limit` coercion or minimum value).
 >
 > Propose the minimal refactor and fix, and list the exact Jest test cases to verify both."
 
-## Verification Checklist
-1. Confirm the duplicated `ensureUserCategory` function in `expenseService.js` and `budgetService.js`.
-2. Confirm whether `budgetValidator.js` still uses `z.coerce.number().positive()` (allowing `limit: true` or `limit: 0.001`).
-3. Add a failing test in `server/tests/budgets.test.js` for `limit: true` and `limit: 0.001`, extract the shared helper, fix `budgetValidator.js`, and run `cd server && npm test && npm run lint`.
-
-## Paste Back Here
-- What Code0 returned (verbatim)
-- Any screenshot paths if captured
+## Verification Plan
+1. Confirm the duplicated `ensureUserCategory` helper in `expenseService.js` and `budgetService.js`.
+2. Confirm whether `budgetValidator.js` accepts boolean/sub-cent values (`true`, `0.001`).
+3. Reproduce the validation gap with a failing test in `server/tests/budgets.test.js` (see `docs/verification/reproduce-bugs.md`).
+4. Extract shared helpers (`server/src/services/categoryAccess.js` and `server/src/validators/common.js`), update `budgetValidator.js`, and run `cd server && npm test && npm run lint`.

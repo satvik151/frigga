@@ -1,12 +1,12 @@
-# Code0 Checkpoint 3 — Planning the Budgets Feature
+# Code0 Checkpoint 3 — Prompt and Verification Plan (Budgets Planning)
 
-## Goal
-Before implementing Phase 3 (Budgets + Dashboard aggregation), use Code0's (`frigga.code0`) planning workflow to design the Budgets feature, then compare Code0's plan with the actual implementation.
+## Objective
+Use Code0's (`frigga.code0`) planning workflow to design the Budgets feature prior to implementation, then compare the generated plan against the final implementation.
 
-## Which Code0 Feature to Use
+## Code0 Feature
 - **Planning Workflow / Plan Mode** in Code0.
 
-## Exact Question / Prompt to Give Code0
+## Prompt
 > "Create an implementation plan for the Budgets feature in SpendWise (`server/`):
 > 1. Monthly budget per category per user (already modeled in `server/src/models/Budget.js` with unique index on `{ user, category, month }`).
 > 2. Endpoints to create/upsert a budget, list budgets for a given `month` (`YYYY-MM`), and delete a budget (strictly scoped to the authenticated user).
@@ -15,7 +15,7 @@ Before implementing Phase 3 (Budgets + Dashboard aggregation), use Code0's (`fri
 >
 > List the files to create/modify, the exact API routes and response shapes, edge cases to handle, and test cases."
 
-## Candidate Verification Checklist
-1. Save or copy Code0's full generated plan.
-2. Paste Code0's plan here (and any screenshot paths if you took screenshots).
-3. After Phase 3 is implemented, we will compare Code0's plan against the actual files, endpoints, aggregation logic, and tests, and record any real differences in `docs/CODE0_LOG.md`.
+## Verification Plan
+1. Review Code0's proposed routes, response shapes, and edge-case guards (such as blocking deletion of categories referenced by budgets).
+2. Compare the generated plan against the implemented files in `server/src/validators/budgetValidator.js`, `server/src/services/budgetService.js`, `server/src/controllers/budgetController.js`, `server/src/routes/budgetRoutes.js`, `server/src/services/categoryService.js`, and `server/tests/budgets.test.js`.
+3. Record real differences between the plan and the implementation in `docs/CODE0_LOG.md`.
