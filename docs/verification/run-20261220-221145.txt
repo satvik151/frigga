@@ -1,0 +1,301 @@
+﻿==========================================
+SpendWise Candidate Verification Run
+Timestamp (UTC): 2026-12-20T22:11:45Z
+Commit: 1b3de1c10dbcaf0a7a44b446af45dccd4aae5f3f
+API URL: http://localhost:5000
+==========================================
+
+--- 1. Checkpoint 1: Auth Flow ---
+[1a] POST /api/auth/register (expect 201)
+HTTP 201: {"token":"<REDACTED_JWT>","user":{"id":"6b2852a1ec57d82c55dafbce","name":"Verify User","email":"verify-20261220-221145@example.com"}}
+
+[1b] POST /api/auth/login valid (expect 200)
+HTTP 200: {"token":"<REDACTED_JWT>","user":{"id":"6b2852a1ec57d82c55dafbce","name":"Verify User","email":"verify-20261220-221145@example.com"}}
+
+[1c] POST /api/auth/login wrong password (expect 401)
+HTTP 401: {"error":{"message":"Invalid email or password","details":null}}
+
+[1d] GET /api/auth/me with token (expect 200)
+HTTP 200: {"user":{"id":"6b2852a1ec57d82c55dafbce","name":"Verify User","email":"verify-20261220-221145@example.com"}}
+
+[1e] GET /api/auth/me without token (expect 401)
+HTTP 401: {"error":{"message":"Authentication required","details":null}}
+
+--- 2. Checkpoint 2: Expense References (Select-String) ---
+[2a] Matches for 'Expense':
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\app.js:8: const expenseRoutes = require('./routes/expenseRoutes');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\app.js:34: app.use('/api/expenses', expenseRoutes);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:2: const expenseService = require('../services/expenseService');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:4: const createExpense = asyncHandler(async (req, res) => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:5: const expense = await expenseService.createExpense(req.user._id, req.body);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:6: res.status(201).json({ data: expense });
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:9: const getExpenses = asyncHandler(async (req, res) => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:10: const result = await expenseService.listExpenses(req.user._id, req.query);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:14: const getExpense = asyncHandler(async (req, res) => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:15: const expense = await expenseService.getExpenseById(req.user._id, req.params.id);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:16: res.status(200).json({ data: expense });
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:19: const updateExpense = asyncHandler(async (req, res) => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:20: const expense = await expenseService.updateExpense(req.user._id, req.params.id, req.body);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:21: res.status(200).json({ data: expense });
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:24: const deleteExpense = asyncHandler(async (req, res) => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:25: const result = await expenseService.deleteExpense(req.user._id, req.params.id);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:30: createExpense,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:31: getExpenses,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:32: getExpense,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:33: updateExpense,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\controllers\expenseController.js:34: deleteExpense,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\models\Expense.js:5: const expenseSchema = new mongoose.Schema(
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\models\Expense.js:47: expenseSchema.index({ user: 1, date: -1 });
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\models\Expense.js:48: expenseSchema.index({ user: 1, category: 1 });
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\models\Expense.js:50: const Expense = mongoose.model('Expense', expenseSchema);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\models\Expense.js:52: module.exports = { Expense, PAYMENT_METHODS };
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:2: const expenseController = require('../controllers/expenseController');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:6: createExpenseSchema,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:7: updateExpenseSchema,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:8: expenseIdParamSchema,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:9: listExpensesSchema,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:10: } = require('../validators/expenseValidator');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:16: router.get('/', validate(listExpensesSchema), expenseController.getExpenses);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:17: router.post('/', validate(createExpenseSchema), expenseController.createExpense);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:18: router.get('/:id', validate(expenseIdParamSchema), expenseController.getExpense);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:19: router.put('/:id', validate(updateExpenseSchema), expenseController.updateExpense);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\routes\expenseRoutes.js:20: router.delete('/:id', validate(expenseIdParamSchema), expenseController.deleteExpense);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\budgetService.js:3: const { Expense } = require('../models/Expense');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\budgetService.js:42: Expense.aggregate([
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\categoryService.js:2: const { Expense } = require('../models/Expense');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\categoryService.js:28: const [expenseCount, budgetCount] = await Promise.all([
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\categoryService.js:29: Expense.countDocuments({ user: userId, category: categoryId }),
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\categoryService.js:32: if (expenseCount > 0) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\categoryService.js:33: throw new ApiError(409, 'Cannot delete category with existing expenses');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\dashboardService.js:2: const { Expense } = require('../models/Expense');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\dashboardService.js:16: const [aggResult, topExpenses, budgetStatusResult] = await Promise.all([
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\dashboardService.js:17: Expense.aggregate([
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\dashboardService.js:26: expenseCount: { $sum: 1 },
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\dashboardService.js:88: Expense.find({
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\dashboardService.js:99: const summaryRow = facet.summary[0] || { totalSpent: 0, expenseCount: 0 };
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\dashboardService.js:104: expenseCount: summaryRow.expenseCount,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\dashboardService.js:107: topExpenses,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:1: const { Expense } = require('../models/Expense');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:3: const { parseStrictDate } = require('../validators/expenseValidator');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:17: async function createExpense(userId, payload) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:20: const expense = await Expense.create({
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:25: return expense.populate('category', 'name');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:28: async function listExpenses(userId, query) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:74: Expense.find(filter).populate('category', 'name').sort(sort).skip(skip).limit(limit),
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:75: Expense.countDocuments(filter),
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:89: async function getExpenseById(userId, expenseId) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:90: const expense = await Expense.findOne({ _id: expenseId, user: userId }).populate(
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:94: if (!expense) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:95: throw new ApiError(404, 'Expense not found');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:97: return expense;
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:100: async function updateExpense(userId, expenseId, updates) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:105: const expense = await Expense.findOneAndUpdate(
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:106: { _id: expenseId, user: userId },
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:111: if (!expense) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:112: throw new ApiError(404, 'Expense not found');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:115: return expense;
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:118: async function deleteExpense(userId, expenseId) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:119: const expense = await Expense.findOneAndDelete({ _id: expenseId, user: userId });
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:120: if (!expense) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:121: throw new ApiError(404, 'Expense not found');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:123: return { id: expenseId };
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:127: createExpense,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:128: listExpenses,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:129: getExpenseById,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:130: updateExpense,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:131: deleteExpense,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\utils\seed.js:5: const { Expense } = require('../models/Expense');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\utils\seed.js:23: Expense.deleteMany({ user: user._id }),
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\utils\seed.js:72: const expenseDocs = [];
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\utils\seed.js:79: // Keep ~42 realistic expenses across 3 months
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\utils\seed.js:81: expenseDocs.push({
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\utils\seed.js:92: await Expense.insertMany(expenseDocs);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\utils\seed.js:104: `Seeded demo user (${demoEmail} / Password123!), ${categories.length} categories, ${expenseDocs.length} expenses across 3 months, and 5 budgets for ${currentMonth}.`
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:2: const { PAYMENT_METHODS } = require('../models/Expense');
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:40: const createExpenseSchema = {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:56: const updateExpenseSchema = {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:58: id: z.string().regex(objectIdRegex, 'Invalid expense ID'),
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:78: const expenseIdParamSchema = {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:80: id: z.string().regex(objectIdRegex, 'Invalid expense ID'),
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:84: const listExpensesSchema = {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:99: createExpenseSchema,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:100: updateExpenseSchema,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:101: expenseIdParamSchema,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:102: listExpensesSchema,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\budgets.test.js:75: const expenses = [
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\budgets.test.js:85: // Previous month expense should not count toward 2026-12
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\budgets.test.js:94: for (const exp of expenses) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\budgets.test.js:96: .post('/api/expenses')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\categories.test.js:68: it('prevents deleting a category that is referenced by an expense', async () => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\categories.test.js:73: await request(app).post('/api/expenses').set('Authorization', `Bearer ${token}`).send({
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\categories.test.js:86: expect(delRes.body.error.message).toMatch(/existing expenses/i);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:20: it('returns monthly aggregation: totalSpent, spendByCategory, dailyTrend, topExpenses, and budgetStatus', async () => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:28: const expenses = [
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:81: for (const exp of expenses) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:82: await request(app).post('/api/expenses').set('Authorization', `Bearer ${token}`).send(exp);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:92: expect(res.body.expenseCount).toBe(6);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:115: // topExpenses capped at 5 sorted by amount desc
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:116: expect(res.body.topExpenses).toHaveLength(5);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:117: expect(res.body.topExpenses.map((e) => e.amount)).toEqual([400, 50, 30, 25, 15]);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:141: expenseCount: 0,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:144: topExpenses: [],
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:6: name: 'Expense User',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:19: describe('Expenses API', () => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:21: it('creates, reads, updates, and deletes an expense', async () => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:25: .post('/api/expenses')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:39: const expenseId = createRes.body.data._id;
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:42: .get(`/api/expenses/${expenseId}`)
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:48: .put(`/api/expenses/${expenseId}`)
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:56: .delete(`/api/expenses/${expenseId}`)
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:61: .get(`/api/expenses/${expenseId}`)
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:66: it('rejects invalid expense payloads with 400', async () => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:70: .post('/api/expenses')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:89: .post('/api/expenses')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:102: .post('/api/expenses')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:115: .post('/api/expenses')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:128: .get('/api/expenses?startDate=2026-12-31&endDate=2026-01-01')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:135: it('prevents users from accessing, modifying, or using another user expenses/categories', async () => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:140: .post('/api/expenses')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:150: const expenseId = created.body.data._id;
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:152: // User B cannot view, update, or delete User A's expense
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:156: .get(`/api/expenses/${expenseId}`)
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:164: .put(`/api/expenses/${expenseId}`)
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:173: .delete(`/api/expenses/${expenseId}`)
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:178: // User B cannot create an expense referencing User A's category
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:180: .post('/api/expenses')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:191: // User B cannot update their own expense to reference User A's category
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:193: .post('/api/expenses')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:198: description: 'Own expense B',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:203: .put(`/api/expenses/${ownB.body.data._id}`)
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:253: await request(app).post('/api/expenses').set('Authorization', `Bearer ${token}`).send(item);
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:258: .get(`/api/expenses?category=${categories.Food}&search=coffee`)
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:269: .get('/api/expenses?paymentMethod=card&startDate=2026-12-04&endDate=2026-12-16')
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:276: .get('/api/expenses?sortBy=amount&sortOrder=asc&page=2&limit=2')
+[2b] Matches for 'paymentMethod':
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\models\Expense.js:27: paymentMethod: {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:29: const { category, paymentMethod, startDate, endDate, search, sortBy, sortOrder, page, limit } =
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:38: if (paymentMethod) {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\services\expenseService.js:39: filter.paymentMethod = paymentMethod;
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\utils\seed.js:87: paymentMethod: tpl.method,
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:52: paymentMethod: z.enum(PAYMENT_METHODS).default('card'),
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:71: paymentMethod: z.enum(PAYMENT_METHODS).optional(),
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\src\validators\expenseValidator.js:87: paymentMethod: z.enum(PAYMENT_METHODS).optional(),
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\budgets.test.js:98: .send({ ...exp, paymentMethod: 'card' });
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\categories.test.js:78: paymentMethod: 'card',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:34: paymentMethod: 'card',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:41: paymentMethod: 'upi',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:48: paymentMethod: 'upi',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:55: paymentMethod: 'cash',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:62: paymentMethod: 'card',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:69: paymentMethod: 'cash',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\dashboard.test.js:77: paymentMethod: 'upi',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:32: paymentMethod: 'upi',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:77: paymentMethod: 'crypto',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:96: paymentMethod: 'card',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:109: paymentMethod: 'card',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:122: paymentMethod: 'card',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:147: paymentMethod: 'card',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:187: paymentMethod: 'cash',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:200: paymentMethod: 'cash',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:211: it('filters by category, paymentMethod, date range, search, sorts, and paginates', async () => {
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:220: paymentMethod: 'cash',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:227: paymentMethod: 'card',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:234: paymentMethod: 'upi',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:241: paymentMethod: 'card',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:248: paymentMethod: 'upi',
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:267: // Filter by paymentMethod and date range
+C:\Users\satvi\OneDrive\Desktop\PD\main char\assessments\FriggaCloud\server\tests\expenses.test.js:269: .get('/api/expenses?paymentMethod=card&startDate=2026-12-04&endDate=2026-12-16')
+
+--- 3. Git History (git log --oneline) ---
+1b3de1c docs: add verification scripts, Atlas guide, bug repro guide, and honest Code0 log
+c210582 docs: add live browser screenshots and update README verification status
+f2cd803 docs: add complete README with Code0 log summary and known limitations
+5136179 docs: record Checkpoint 5 Code0 investigation in CODE0_LOG
+9cdc450 test: add strict budget limit and cross-user category update tests
+6d3f4e9 refactor: share ensureUserCategory helper and strict money validator
+57c6815 docs: add architecture, interview notes, and checkpoint 5 brief
+2c31729 feat: add demo seed script with 42 expenses across 3 months and budgets
+ce90795 docs: record Checkpoint 4 Code0 review and verification
+009a328 test: cover expense validation edge cases from Code0 review
+762ccbc fix: reject boolean amounts, sub-cent amounts, impossible dates, and reversed ranges
+2aac3f2 docs: add checkpoint 4 expenses API review brief
+de4fc90 test: add Vitest and RTL tests for Login, ExpenseForm, and BudgetProgress
+f1f2e16 feat: add Login, Dashboard, Expenses, ExpenseForm, and Budgets pages
+2e048cd feat: scaffold React Vite client with auth context, API client, and layout
+dae7387 docs: record Checkpoint 3 plan comparison in CODE0_LOG
+495bad8 test: add budgets, dashboard, and category guard tests
+567b662 feat: add dashboard MongoDB aggregation API
+21230d3 feat: add budgets API with monthly status and category guard
+9bc1597 docs: record Checkpoint 2 log and add Checkpoint 3 planning brief
+558690c docs: add checkpoint 2 impact analysis brief
+c4920e3 test: add categories and expenses API tests
+702fc9a feat: add expenses CRUD with filtering, search, sort, and pagination
+6845a00 feat: add categories API with validation and ownership checks
+537876b docs: record verified Checkpoint 1 Code0 entry
+0b3025e docs: add Code0 log template and checkpoint 1 brief
+729e8f9 test: add auth API integration tests
+399fdb9 feat: implement auth endpoints with JWT and default categories
+9ca9c70 feat: add User, Category, Expense, and Budget models
+b3ba360 chore: initialize server config and core middleware
+
+--- 4. Server Tests, Lint, and Format Check ---
+
+> spendwise-server@1.0.0 test
+> jest --runInBand
+
+PASS tests/budgets.test.js
+PASS tests/auth.test.js
+PASS tests/expenses.test.js
+PASS tests/categories.test.js
+PASS tests/dashboard.test.js
+System.Management.Automation.RemoteException
+Test Suites: 5 passed, 5 total
+Tests:       26 passed, 26 total
+Snapshots:   0 total
+Time:        6.787 s, estimated 7 s
+Ran all test suites.
+
+> spendwise-server@1.0.0 lint
+> eslint src tests
+
+
+> spendwise-server@1.0.0 format:check
+> prettier --check "src/**/*.js" "tests/**/*.js"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+--- 5. Client Tests, Lint, and Format Check ---
+
+> spendwise-client@1.0.0 test
+> vitest run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/satvi/OneDrive/Desktop/PD/main char/assessments/FriggaCloud/client[39m
+
+ [32m✓[39m src/test/BudgetProgress.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[90m 88[2mms[22m[39m
+ [32m✓[39m src/test/ExpenseFormPage.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[33m 710[2mms[22m[39m
+   [33m[2m✓[22m[39m ExpenseFormPage validation[2m > [22msubmits valid expense payload [33m516[2mms[22m[39m
+ [32m✓[39m src/test/LoginPage.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1300[2mms[22m[39m
+   [33m[2m✓[22m[39m LoginPage[2m > [22mcalls login with trimmed email and password when valid [33m641[2mms[22m[39m
+   [33m[2m✓[22m[39m LoginPage[2m > [22mdisplays server error when login fails [33m523[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 03:41:56
+[2m   Duration [22m 2.53s[2m (transform 144ms, setup 291ms, collect 672ms, tests 2.10s, environment 1.39s, prepare 393ms)[22m
+
+
+> spendwise-client@1.0.0 lint
+> eslint src
+
+
+> spendwise-client@1.0.0 format:check
+> prettier --check "src/**/*.{js,jsx,css}"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+==========================================
+Completed at (UTC): 2026-12-20T22:12:00Z
+==========================================

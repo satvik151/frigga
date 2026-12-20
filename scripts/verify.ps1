@@ -34,8 +34,13 @@ function Invoke-ApiCheck {
   } catch {
     $resp = $_.Exception.Response
     if ($resp) {
-      $reader = New-Object System.IO.StreamReader($resp.GetResponseStream())
+      $stream = $resp.GetResponseStream()
+      if ($stream.CanSeek) { $stream.Position = 0 }
+      $reader = New-Object System.IO.StreamReader($stream)
       $text = $reader.ReadToEnd()
+      if ([string]::IsNullOrEmpty($text) -and $_.ErrorDetails -and $_.ErrorDetails.Message) {
+        $text = $_.ErrorDetails.Message
+      }
       return @{ Status = [int]$resp.StatusCode; Body = $text }
     }
     return @{ Status = "ERROR"; Body = $_.Exception.Message }
@@ -61,12 +66,14 @@ $TestEmail = "verify-$Stamp@example.com"
 
 Log "[1a] POST /api/auth/register (expect 201)"
 $reg = Invoke-ApiCheck -Method "POST" -Url "$ApiUrl/api/auth/register" -Body "{`"name`":`"Verify User`",`"email`":`"$TestEmail`",`"password`":`"Password123!`"}"
-Log "HTTP $($reg.Status): $($reg.Body)"
+$regLogBody = $reg.Body -replace '"token":"[^"]+"', '"token":"<REDACTED_JWT>"'
+Log "HTTP $($reg.Status): $regLogBody"
 Log ""
 
 Log "[1b] POST /api/auth/login valid (expect 200)"
 $login = Invoke-ApiCheck -Method "POST" -Url "$ApiUrl/api/auth/login" -Body "{`"email`":`"$TestEmail`",`"password`":`"Password123!`"}"
-Log "HTTP $($login.Status): $($login.Body)"
+$loginLogBody = $login.Body -replace '"token":"[^"]+"', '"token":"<REDACTED_JWT>"'
+Log "HTTP $($login.Status): $loginLogBody"
 $token = ""
 try {
   $token = ($login.Body | ConvertFrom-Json).token

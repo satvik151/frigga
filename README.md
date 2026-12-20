@@ -206,5 +206,4 @@ npm run build
 - **UTC month boundaries**: Budget status and dashboard aggregations bucket expenses using UTC `[YYYY-MM-01T00:00:00Z, nextMonthT00:00:00Z)`. Users in non-UTC timezones submitting local timestamps near midnight on month boundaries may see expenses bucketed by UTC date.
 - **No category rename endpoint**: Users can create and delete unused categories, but renaming an existing category is not yet exposed.
 - **Single currency (`USD`)**: Frontend formatting (`client/src/utils/format.js`) currently formats amounts in `USD` without per-user currency preferences.
-- **Local MongoDB service**: No persistent `mongod` service was running on port `27017` in the assessment environment, so live browser verification and `npm run seed` were executed against an in-memory `mongodb-memory-server` instance rather than an external `mongod`.
-<!-- Candidate note: Update this Known Limitations item after testing against your real MongoDB Atlas database (see docs/SETUP_ATLAS.md). -->
+- **MongoDB Atlas setup**: Verified end-to-end against a persistent MongoDB Atlas (M0) cluster (`npm run seed` and `.\scripts\verify.ps1`); requires a configured `server/.env` with `MONGODB_URI` and `JWT_SECRET` (see [docs/SETUP_ATLAS.md](docs/SETUP_ATLAS.md)).
