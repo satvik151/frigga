@@ -1,6 +1,7 @@
 const { Expense } = require('../models/Expense');
 const { Category } = require('../models/Category');
 const ApiError = require('../utils/ApiError');
+const { parseStrictDate } = require('../validators/expenseValidator');
 
 async function ensureUserCategory(userId, categoryId) {
   const category = await Category.findOne({ _id: categoryId, user: userId });
@@ -12,13 +13,13 @@ async function ensureUserCategory(userId, categoryId) {
 
 function parseEndDate(rawEndDate) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(rawEndDate)) {
-    return new Date(`${rawEndDate}T23:59:59.999Z`);
+    return parseStrictDate(`${rawEndDate}T23:59:59.999Z`);
   }
-  return new Date(rawEndDate);
+  return parseStrictDate(rawEndDate);
 }
 
 function parseStartDate(rawStartDate) {
-  return new Date(rawStartDate);
+  return parseStrictDate(rawStartDate);
 }
 
 async function createExpense(userId, payload) {
@@ -50,17 +51,20 @@ async function listExpenses(userId, query) {
     filter.date = {};
     if (startDate) {
       const parsedStart = parseStartDate(startDate);
-      if (Number.isNaN(parsedStart.getTime())) {
+      if (!parsedStart) {
         throw new ApiError(400, 'Invalid startDate');
       }
       filter.date.$gte = parsedStart;
     }
     if (endDate) {
       const parsedEnd = parseEndDate(endDate);
-      if (Number.isNaN(parsedEnd.getTime())) {
+      if (!parsedEnd) {
         throw new ApiError(400, 'Invalid endDate');
       }
       filter.date.$lte = parsedEnd;
+    }
+    if (filter.date.$gte && filter.date.$lte && filter.date.$gte > filter.date.$lte) {
+      throw new ApiError(400, 'startDate cannot be after endDate');
     }
   }
 
