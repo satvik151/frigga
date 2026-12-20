@@ -81,6 +81,54 @@ describe('Expenses API', () => {
       expect(res.body.error.message).toBe('Validation failed');
       expect(res.body.error.details.length).toBeGreaterThanOrEqual(3);
     });
+
+    it('rejects boolean amounts, sub-cent amounts (< 0.01), and impossible calendar dates', async () => {
+      const { token, categories } = await setupUser();
+
+      const boolRes = await request(app)
+        .post('/api/expenses')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          amount: true,
+          category: categories.Food,
+          description: 'Boolean amount',
+          date: '2026-12-10',
+          paymentMethod: 'card',
+        });
+      expect(boolRes.status).toBe(400);
+      expect(boolRes.body.error.message).toBe('Validation failed');
+
+      const tinyRes = await request(app)
+        .post('/api/expenses')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          amount: 0.001,
+          category: categories.Food,
+          description: 'Sub-cent amount',
+          date: '2026-12-10',
+          paymentMethod: 'card',
+        });
+      expect(tinyRes.status).toBe(400);
+      expect(tinyRes.body.error.message).toBe('Validation failed');
+
+      const badDateRes = await request(app)
+        .post('/api/expenses')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          amount: 10,
+          category: categories.Food,
+          description: 'Impossible date',
+          date: '2026-02-30',
+          paymentMethod: 'card',
+        });
+      expect(badDateRes.status).toBe(400);
+      expect(badDateRes.body.error.message).toBe('Validation failed');
+
+      const reversedRangeRes = await request(app)
+        .get('/api/expenses?startDate=2026-12-31&endDate=2026-01-01')
+        .set('Authorization', `Bearer ${token}`);
+      expect(reversedRangeRes.status).toBe(400);
+    });
   });
 
   describe('Ownership & Authorization', () => {
