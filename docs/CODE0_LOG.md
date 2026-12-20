@@ -109,8 +109,21 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
 ---
 
 ## Entry 5 — Checkpoint 5: Debugging / Refactor Investigation
-- **Task**: Investigate a real issue or refactor candidate
-- **What I asked Code0**: PENDING
-- **What Code0 returned**: PENDING
-- **What was independently verified**: PENDING
-- **Final outcome**: PENDING
+- **Task**: Investigate duplicated category-ownership helper and budget limit validation inconsistencies, reproduce with failing tests, refactor, and verify.
+- **What I asked Code0**:
+  > "Investigate `server/src/services/expenseService.js`, `server/src/services/budgetService.js`, and `server/src/validators/budgetValidator.js` for:
+  > 1. Duplicated category-ownership helper logic across services that should be extracted into a shared function.
+  > 2. Any validation inconsistencies in `budgetValidator.js` compared to `expenseValidator.js` and `models/Budget.js` (e.g., `limit` coercion or minimum value).
+  > Propose the minimal refactor and fix, and list the exact Jest test cases to verify both."
+- **What Code0 returned**:
+  > "The working tree is clean. The category-ownership helper is duplicated verbatim, and the budget limit validator is looser than both the expense validator and the Budget model.
+  > Minimal refactor and fix:
+  > 1. Extract `ensureUserCategory(userId, categoryId)` into a shared service helper, for example `server/src/services/categoryAccess.js`. Both `expenseService.js:6-12` and `budgetService.js:16-22` currently query the same `Category.findOne({ _id: categoryId, user: userId })` and throw the same 404.
+  > 2. Reuse the strict money schema used by expenses (`expenseValidator.js:34-52`) for budget limits (`budgetValidator.js:21-26`). Prefer extracting it to a shared validator module rather than importing one endpoint's validator into another.
+  > 3. Align the budget validation minimum and message with `models/Budget.js:20-24`: require at least `0.01`, not merely a positive value.
+  > Focused Jest/Supertest cases: extend `expenses.test.js` ownership test for updating an expense to another user's category, add `budgets.test.js` cases for `0.01`, `'25.50'`, `true`, `null`, `''`, `0`, `0.001`, and an upsert regression check."
+- **What was independently verified**:
+  - Added failing test `enforces strict numeric limits on budget upsert and preserves existing limit on invalid update` in `server/tests/budgets.test.js` and ran `npx jest tests/budgets.test.js`: **FAILED as expected** (`limit: true` returned `200` instead of `400`).
+  - Extracted `server/src/services/categoryAccess.js` (`ensureUserCategory`) and `server/src/validators/common.js` (`createStrictMoneySchema`, `objectIdRegex`), updated `expenseService.js`, `budgetService.js`, `expenseValidator.js`, and `budgetValidator.js`, and added the foreign-category update ownership test in `server/tests/expenses.test.js`.
+  - Re-ran `npm test`, `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 26/26 tests passed**, lint & formatting clean.
+- **Final outcome**: Clean, accurate refactor and bug fix. Eliminated service/validator duplication and closed the `budgetValidator.js` boolean/sub-cent coercion gap.
