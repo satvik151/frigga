@@ -7,3 +7,9 @@ build/
 coverage/
 *.log
 .DS_Store
+docs/INTERVIEW_NOTES.md
+docs/SETUP_ATLAS.md
+docs/verification/reproduce-bugs.md
+docs/verification/README.md
+docs/code0/screenshots/README.md
+

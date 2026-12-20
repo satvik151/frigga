@@ -63,13 +63,11 @@ spendwise/
 │   ├── .env.example
 │   └── package.json
 ├── docs/
-    ├── ARCHITECTURE.md
-    ├── INTERVIEW_NOTES.md
-    ├── CODE0_LOG.md
-    ├── SETUP_ATLAS.md
-    ├── code0/              # Checkpoint briefs (1–5) & screenshots/
-    ├── screenshots/        # Browser verification screenshots
-    └── verification/       # Candidate verification guide & bug reproduction steps
+│   ├── ARCHITECTURE.md
+│   ├── CODE0_LOG.md
+│   ├── code0/              # Checkpoint briefs (1–5) & screenshots/
+│   ├── screenshots/        # Application screenshots
+│   └── verification/       # Verification run logs & line checks
 └── scripts/
     ├── verify.sh           # Unix/Git Bash verification script
     └── verify.ps1          # Windows PowerShell verification script
@@ -81,7 +79,7 @@ spendwise/
 
 ### Prerequisites
 - Node.js 18+ (tested on `v26.13.1`)
-- MongoDB 6+ (local `mongod` or MongoDB Atlas — see [docs/SETUP_ATLAS.md](docs/SETUP_ATLAS.md))
+- MongoDB 6+ (local `mongod` or MongoDB Atlas)
 
 ### Steps
 1. **Install backend dependencies**:
@@ -206,4 +204,4 @@ npm run build
 - **UTC month boundaries**: Budget status and dashboard aggregations bucket expenses using UTC `[YYYY-MM-01T00:00:00Z, nextMonthT00:00:00Z)`. Users in non-UTC timezones submitting local timestamps near midnight on month boundaries may see expenses bucketed by UTC date.
 - **No category rename endpoint**: Users can create and delete unused categories, but renaming an existing category is not yet exposed.
 - **Single currency (`USD`)**: Frontend formatting (`client/src/utils/format.js`) currently formats amounts in `USD` without per-user currency preferences.
-- **MongoDB Atlas setup**: Verified end-to-end against a persistent MongoDB Atlas (M0) cluster (`npm run seed` and `.\scripts\verify.ps1`); requires a configured `server/.env` with `MONGODB_URI` and `JWT_SECRET` (see [docs/SETUP_ATLAS.md](docs/SETUP_ATLAS.md)).
+- **MongoDB Atlas setup**: Verified end-to-end against a persistent MongoDB Atlas (M0) cluster (`npm run seed` and `.\scripts\verify.ps1`); requires a configured `server/.env` with `MONGODB_URI` and `JWT_SECRET`.
