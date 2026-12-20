@@ -1,7 +1,8 @@
 const { z } = require('zod');
+const { objectIdRegex, createStrictMoneySchema } = require('./common');
 
-const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 const monthRegex = /^\d{4}-(0[1-9]|1[0-2])$/;
+const strictLimitSchema = createStrictMoneySchema('Budget limit');
 
 function getCurrentMonthUTC() {
   const now = new Date();
@@ -18,12 +19,7 @@ const upsertBudgetSchema = {
     month: z
       .string({ required_error: 'Month is required' })
       .regex(monthRegex, 'Month must be in YYYY-MM format'),
-    limit: z.coerce
-      .number({
-        required_error: 'Budget limit is required',
-        invalid_type_error: 'Limit must be a number',
-      })
-      .positive('Budget limit must be greater than 0'),
+    limit: strictLimitSchema,
   }),
 };
 

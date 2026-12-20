@@ -1,7 +1,6 @@
 const { z } = require('zod');
 const { PAYMENT_METHODS } = require('../models/Expense');
-
-const objectIdRegex = /^[0-9a-fA-F]{24}$/;
+const { objectIdRegex, createStrictMoneySchema } = require('./common');
 
 function isValidCalendarDate(year, month, day) {
   const date = new Date(Date.UTC(year, month - 1, day));
@@ -31,25 +30,7 @@ function parseStrictDate(val) {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-const strictAmountSchema = z.preprocess(
-  (val) => {
-    if (typeof val === 'boolean' || val === null || val === '') {
-      return undefined;
-    }
-    if (typeof val === 'string') {
-      const trimmed = val.trim();
-      return trimmed === '' ? undefined : Number(trimmed);
-    }
-    return val;
-  },
-  z
-    .number({
-      required_error: 'Amount is required',
-      invalid_type_error: 'Amount must be a number',
-    })
-    .finite('Amount must be a finite number')
-    .min(0.01, 'Amount must be at least 0.01')
-);
+const strictAmountSchema = createStrictMoneySchema('Amount');
 
 const strictDateSchema = z.preprocess(
   (val) => parseStrictDate(val) ?? val,

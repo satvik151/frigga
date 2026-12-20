@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
 const Budget = require('../models/Budget');
-const { Category } = require('../models/Category');
 const { Expense } = require('../models/Expense');
 const ApiError = require('../utils/ApiError');
+const { ensureUserCategory } = require('./categoryAccess');
 
 function getMonthRangeUTC(month) {
   const [yearStr, monthStr] = month.split('-');
@@ -11,14 +11,6 @@ function getMonthRangeUTC(month) {
   const start = new Date(Date.UTC(year, monthIndex, 1, 0, 0, 0, 0));
   const end = new Date(Date.UTC(year, monthIndex + 1, 1, 0, 0, 0, 0));
   return { start, end };
-}
-
-async function ensureUserCategory(userId, categoryId) {
-  const category = await Category.findOne({ _id: categoryId, user: userId });
-  if (!category) {
-    throw new ApiError(404, 'Category not found');
-  }
-  return category;
 }
 
 async function upsertBudget(userId, { category, month, limit }) {

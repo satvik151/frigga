@@ -1,15 +1,7 @@
 const { Expense } = require('../models/Expense');
-const { Category } = require('../models/Category');
 const ApiError = require('../utils/ApiError');
 const { parseStrictDate } = require('../validators/expenseValidator');
-
-async function ensureUserCategory(userId, categoryId) {
-  const category = await Category.findOne({ _id: categoryId, user: userId });
-  if (!category) {
-    throw new ApiError(404, 'Category not found');
-  }
-  return category;
-}
+const { ensureUserCategory } = require('./categoryAccess');
 
 function parseEndDate(rawEndDate) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(rawEndDate)) {
