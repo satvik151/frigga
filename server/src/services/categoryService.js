@@ -1,5 +1,6 @@
 const { Category } = require('../models/Category');
 const { Expense } = require('../models/Expense');
+const Budget = require('../models/Budget');
 const ApiError = require('../utils/ApiError');
 
 async function listCategories(userId) {
@@ -24,9 +25,15 @@ async function deleteCategory(userId, categoryId) {
     throw new ApiError(404, 'Category not found');
   }
 
-  const expenseCount = await Expense.countDocuments({ user: userId, category: categoryId });
+  const [expenseCount, budgetCount] = await Promise.all([
+    Expense.countDocuments({ user: userId, category: categoryId }),
+    Budget.countDocuments({ user: userId, category: categoryId }),
+  ]);
   if (expenseCount > 0) {
     throw new ApiError(409, 'Cannot delete category with existing expenses');
+  }
+  if (budgetCount > 0) {
+    throw new ApiError(409, 'Cannot delete category with existing budgets');
   }
 
   await category.deleteOne();
