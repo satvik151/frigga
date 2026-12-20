@@ -119,7 +119,16 @@ npm run dev
 ---
 
 ## 7. Screenshots
-> **Pending**: Browser screenshots (`docs/screenshots/dashboard.png`, `docs/screenshots/expenses.png`, `docs/screenshots/budgets.png`) were not captured in this session because Chrome remote debugging (`DevToolsActivePort`) was not active. Once Chrome remote debugging is enabled (`chrome://inspect/#remote-debugging`), re-run the browser capture to populate `docs/screenshots/`.
+Captured from the live running application (`http://localhost:5173`):
+
+### Dashboard
+![SpendWise Dashboard](docs/screenshots/dashboard.png)
+
+### Expenses List & Filters
+![SpendWise Expenses](docs/screenshots/expenses.png)
+
+### Budgets & Over-Budget Warning
+![SpendWise Budgets](docs/screenshots/budgets.png)
 
 ---
 
@@ -192,4 +201,4 @@ npm run build
 - **UTC month boundaries**: Budget status and dashboard aggregations bucket expenses using UTC `[YYYY-MM-01T00:00:00Z, nextMonthT00:00:00Z)`. Users in non-UTC timezones submitting local timestamps near midnight on month boundaries may see expenses bucketed by UTC date.
 - **No category rename endpoint**: Users can create and delete unused categories, but renaming an existing category is not yet exposed.
 - **Single currency (`USD`)**: Frontend formatting (`client/src/utils/format.js`) currently formats amounts in `USD` without per-user currency preferences.
-- **Local MongoDB service**: No persistent `mongod` service was running on port `27017` in the assessment environment, so live browser verification ran against an in-memory `mongodb-memory-server` instance while `seed.js` was linted/formatted and not executed against an external `mongod`.
+- **Local MongoDB service**: No persistent `mongod` service was running on port `27017` in the assessment environment, so live browser verification and `npm run seed` were executed against an in-memory `mongodb-memory-server` instance rather than an external `mongod`.
