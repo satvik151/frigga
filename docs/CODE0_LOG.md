@@ -33,11 +33,26 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
 ---
 
 ## Entry 2 — Checkpoint 2: Impact Analysis on Expense Model
-- **Task**: Analyze impact of adding a new field to Expense model
-- **What I asked Code0**: PENDING
-- **What Code0 returned**: PENDING
-- **What was independently verified**: PENDING
-- **Final outcome**: PENDING
+- **Task**: Analyze the impact of adding a new optional `notes` field (string, max 500 chars) to the `Expense` model.
+- **What I asked Code0**:
+  > "If we add a new optional field `notes` (string, max 500 chars) to the `Expense` model in `server/src/models/Expense.js`, what files, validators, services, controllers, routes, and tests in `server/` would be affected or need updates? List every file and line/function where `Expense` or its fields are referenced."
+- **What Code0 returned**:
+  > "A new optional notes field mainly affects the Expense model and Zod create/update schemas. It can pass through the existing controller and service without controller changes.
+  >
+  > Directly affected files:
+  > - `server/src/models/Expense.js` (L5, L47-48 indexes unchanged, L50/L52 exports unchanged)
+  > - `server/src/validators/expenseValidator.js` (`createExpenseSchema` L6-25, `updateExpenseSchema` L27-47; `expenseIdParamSchema` L49-53 and `listExpensesSchema` L55-67 unchanged)
+  > - `server/src/services/expenseService.js` (`createExpense` L24-33 spreads payload, `updateExpense` L104-120 uses `$set` with `runValidators: true`, `listExpenses` L35-91 & `getExpenseById` L93-102 return full docs)
+  > - `server/src/controllers/expenseController.js` (L4-27: no changes needed)
+  > - `server/src/routes/expenseRoutes.js` (L16-20: no changes needed)
+  > - `server/src/app.js` (L32: no changes needed)
+  > - `server/tests/expenses.test.js` (CRUD test L26-52 and validation test L61-76 should add `notes` cases)
+  > - Indirect references: `server/src/services/categoryService.js` (L2, L21-34 `Expense.countDocuments()`)"
+- **What was independently verified**:
+  - Verified at commit `558690c` using `Select-String -Pattern "Expense"` across `server/src/` and `server/tests/`.
+  - Confirmed all cited file paths, line numbers (`Expense.js:5,47-48,50,52`, `expenseValidator.js:6,27,49,55`, `expenseService.js:24,35,93,104`, `expenseRoutes.js:16-20`, `app.js:32`, `categoryService.js:2,27`), and pass-through behavior in `expenseService.js` and `expenseController.js`.
+  - Candidate's own local `Select-String` / `rg` run: *to verify by candidate* (verified here by assistant).
+- **Final outcome**: Accurate and actionable impact analysis. Correctly identified that only `Expense.js`, `expenseValidator.js`, and `expenses.test.js` would require edits while controller/route/service pass-through remains intact.
 
 ---
 
