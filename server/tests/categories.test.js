@@ -85,4 +85,22 @@ describe('Categories API', () => {
     expect(delRes.status).toBe(409);
     expect(delRes.body.error.message).toMatch(/existing expenses/i);
   });
+
+  it('prevents deleting a category that is referenced by a budget', async () => {
+    const { token } = await registerAndGetAuth('budget-guard@example.com');
+    const cats = await request(app).get('/api/categories').set('Authorization', `Bearer ${token}`);
+    const transportId = cats.body.data.find((c) => c.name === 'Transport')._id;
+
+    await request(app)
+      .put('/api/budgets')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ category: transportId, month: '2026-12', limit: 150 });
+
+    const delRes = await request(app)
+      .delete(`/api/categories/${transportId}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(delRes.status).toBe(409);
+    expect(delRes.body.error.message).toMatch(/existing budgets/i);
+  });
 });
