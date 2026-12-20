@@ -36,7 +36,7 @@ flowchart LR
 
 ### Folder Structure
 ```text
-FriggaCloud/
+spendwise/
 ├── client/
 │   ├── src/
 │   │   ├── api/            # Fetch client with JWT header & 401 auto-logout
@@ -62,7 +62,7 @@ FriggaCloud/
 │   ├── tests/              # Jest + Supertest + mongodb-memory-server specs
 │   ├── .env.example
 │   └── package.json
-└── docs/
+├── docs/
     ├── ARCHITECTURE.md
     ├── INTERVIEW_NOTES.md
     ├── CODE0_LOG.md
@@ -80,7 +80,7 @@ FriggaCloud/
 ## 5. Setup & Installation
 
 ### Prerequisites
-- Node.js 18+ (run `node -v` and fill in your local version here)
+- Node.js 18+ (tested on `v26.13.1`)
 - MongoDB 6+ (local `mongod` or MongoDB Atlas — see [docs/SETUP_ATLAS.md](docs/SETUP_ATLAS.md))
 
 ### Steps
@@ -148,11 +148,11 @@ SpendWise was built across five phased checkpoints using **Code0 (`frigga.code0`
 ## 9. Code0 Tasks (Summary of Logged Entries)
 Full verbatim records and verification outputs are in [docs/CODE0_LOG.md](docs/CODE0_LOG.md), with Code0 session screenshots in [docs/code0/screenshots/](docs/code0/screenshots/) (`Screenshot (17).png` – `Screenshot (39).png`):
 
-1. **Checkpoint 1 — Understanding (Login Flow)**: Traced `POST /api/auth/login` and `GET /api/auth/me` across `app.js`, `authRoutes.js`, `rateLimiter.js`, `validate.js`, `authService.js`, `User.js`, and `errorHandler.js`; verified line numbers via `Select-String` and `auth.test.js` (10/10 passing).
-2. **Checkpoint 2 — Impact Analysis (Expense Model)**: Analyzed adding an optional `notes` field to `Expense.js`; verified all references across `Expense.js`, `expenseValidator.js`, `expenseService.js`, `categoryService.js`, and `expenses.test.js`.
-3. **Checkpoint 3 — Planning (Budgets Feature)**: Generated an implementation plan for `/api/budgets` and `/api/budgets/status` including the `Budget.countDocuments` guard in `categoryService.js`; compared plan vs. implementation and verified 24/24 backend tests passing.
-4. **Checkpoint 4 — Code Review (Expenses API)**: Identified boolean coercion (`amount: true`), `< 0.01` mismatch, `2026-02-30` date rollover, and reversed date-range queries; reproduced with a failing Jest test, fixed, and verified 25/25 tests passing.
-5. **Checkpoint 5 — Refactor & Bug Investigation**: Identified duplicated `ensureUserCategory` across `expenseService.js`/`budgetService.js` and the same boolean/sub-cent coercion gap in `budgetValidator.js`; reproduced with a failing test, extracted `categoryAccess.js` and `validators/common.js`, and verified 26/26 backend tests passing.
+1. **Checkpoint 1 — Understanding (Login Flow)**: Traced `POST /api/auth/login` and `GET /api/auth/me` across `app.js`, `authRoutes.js`, `rateLimiter.js`, `validate.js`, `authService.js`, `User.js`, and `errorHandler.js`; verified line numbers at `0b3025e` via `Select-String`, live MongoDB Atlas auth flow (`201`/`200`/`200`), manual `curl.exe` `401` checks, and `RateLimit-Limit: 20` headers on `/api/auth/login`.
+2. **Checkpoint 2 — Impact Analysis (Expense Model)**: Analyzed adding an optional `notes` field to `Expense.js`; Code0's list and line numbers at `558690c` were accurate, and manual inspection confirmed `notes` would also flow into the dashboard's `topExpenses` output without edits.
+3. **Checkpoint 3 — Planning (Budgets Feature)**: Generated an implementation plan for `/api/budgets` and `/api/budgets/status`; compared plan vs. implementation (matched routes, `> 80%` / `> 100%` flags, and `Budget.countDocuments()` deletion guard; noted `POST` alias, UTC month default, and `dashboardService` reuse); full suite `26/26` passing on `master`.
+4. **Checkpoint 4 — Code Review (Expenses API)**: Identified boolean coercion (`amount: true`), `< 0.01` mismatch, `2026-02-30` date rollover, and reversed date-range queries; reproduced the boolean-amount bug with a failing test at `2aac3f2`, fixed it alongside sub-cent, calendar-date, and reversed-range gaps in `762ccbc`, documented timezone dependence under Known Limitations, and verified `26/26` passing on `master`.
+5. **Checkpoint 5 — Refactor & Bug Investigation**: Identified duplicated `ensureUserCategory` across `expenseService.js`/`budgetService.js` and the same boolean/sub-cent coercion gap in `budgetValidator.js`; reproduced the boolean-limit bug at `57c6815`, extracted `categoryAccess.js` and `validators/common.js` in `6d3f4e9`, and verified `26/26` backend tests passing on `master`.
 
 ---
 
