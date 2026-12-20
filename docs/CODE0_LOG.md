@@ -25,10 +25,10 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   >
   > Verification: server/tests/auth.test.js:49, server/tests/setup.js."
 - **What was independently verified**:
-  - Verified at commit `0b3025e` using `Select-String` across `server/src/app.js`, `authRoutes.js`, `authValidator.js`, `authController.js`, `authService.js`, `auth.js`, and `tests/auth.test.js` — every file path, line number (`app.js:28`, `authRoutes.js:11-12`, `authValidator.js:22`, `authService.js:43`, `auth.js:7`, `auth.test.js:49`), and behavior matched the codebase.
+  - Verified at commit `0b3025e` using `Select-String` (`docs/verification/line-checks-0b3025e-558690c.txt`) across `server/src/app.js`, `authRoutes.js`, `authValidator.js`, `authController.js`, `authService.js`, `auth.js`, and `tests/auth.test.js` — every file path, line number (`app.js:28`, `authRoutes.js:11-12`, `authValidator.js:22`, `authService.js:43`, `auth.js:7`, `auth.test.js:49`), and behavior matched the codebase.
   - Ran the full auth flow against a live server connected to MongoDB Atlas (`docs/verification/run-20261220-221145.txt`): `POST /api/auth/register` returned `201` with a JWT, `POST /api/auth/login` returned `200`, and `GET /api/auth/me` with the token returned `200` with the same user ID.
   - Ran the two error cases by hand with `curl.exe -i` (`docs/verification/manual-401-checks.txt`): wrong password returned `401` with `{"error":{"message":"Invalid email or password","details":null}}`, and `/api/auth/me` without a token returned `401` with `{"error":{"message":"Authentication required","details":null}}`.
-  - Observed `RateLimit-Limit: 20` and `RateLimit-Remaining` headers on `POST /api/auth/login` and no rate-limit headers on `GET /api/auth/me`, confirming `authRateLimiter` applies only to auth routes as Code0 described.
+  - Observed `RateLimit-Limit: 20` headers on `POST /api/auth/login` but none on `GET /api/auth/me`, consistent with Code0's trace (`authRateLimiter` is on the login route, not on `/me`).
   - Ran `npm test` in `server/`: all 5 suites, 26 tests passed.
 - **Final outcome**: Useful and accurate trace. Code0 noted that the Code Graph was not indexed yet and fell back to direct file tracing, accurately mapping the full auth request lifecycle.
 
@@ -51,7 +51,7 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   > - `server/tests/expenses.test.js` (CRUD test L26-52 and validation test L61-76 should add `notes` cases)
   > - Indirect references: `server/src/services/categoryService.js` (L2, L21-34 `Expense.countDocuments()`)"
 - **What was independently verified**:
-  - Verified at commit `558690c` using `Select-String` across `server/src` and `server/tests` (`docs/verification/run-20261220-221145.txt`) and compared against Code0's list. Its direct-impact files (`Expense.js`, `expenseValidator.js`, `expenses.test.js`) and cited line numbers at commit `558690c` were accurate.
+  - Verified at commit `558690c` using `Select-String` (`docs/verification/line-checks-0b3025e-558690c.txt`) and at `1b3de1c` (`docs/verification/run-20261220-221145.txt`) across `server/src` and `server/tests`. Its direct-impact files (`Expense.js`, `expenseValidator.js`, `expenses.test.js`) and cited line numbers at commit `558690c` were accurate.
   - The search also surfaced `dashboardService.js` and `seed.js` (both added in later phases after Checkpoint 2). Opening them confirmed `dashboardService.js` builds `topExpenses` with `.populate('category', 'name').sort(...).limit(5)` and no `.select()` projection (so a new `notes` field would appear in dashboard output automatically), while `seed.js` builds each expense field by field (so an optional field wouldn't break seeding, though demo data wouldn't include it).
 - **Final outcome**: Accurate and actionable impact analysis at commit `558690c`. Correctly identified that only `Expense.js`, `expenseValidator.js`, and `expenses.test.js` require edits, with one useful nuance from manual inspection: `notes` would also flow into the dashboard `topExpenses` response without any edit.
 
@@ -80,7 +80,7 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   - Compared Code0's plan with `server/src/routes/budgetRoutes.js`, `server/src/services/budgetService.js`, `server/src/validators/budgetValidator.js`, `server/src/services/categoryService.js`, and `server/src/services/dashboardService.js`:
     - **Matched**: the `PUT`/`GET`/`status`/`DELETE` routes, user-scoped queries, strict `> 80%` / `> 100%` threshold flags, and the `Budget.countDocuments()` deletion guard in `categoryService.js`.
     - **Differences**: added a `POST /api/budgets` alias, defaulted `month` to the current UTC month via `getCurrentMonthUTC()` when omitted, added `_id`/`month` and 2-decimal rounding to status rows, and `dashboardService.js` reuses `getMonthRangeUTC` and `getBudgetStatus`.
-  - Ran `npm test` (`jest --runInBand`), `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 24/24 tests passed** (`auth`, `categories`, `expenses`, `budgets`, `dashboard`), lint & formatting clean.
+  - Ran `npm test` (`jest --runInBand`), `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 24/24 tests passed** (recorded during development; final 5/5 suites, 26/26 tests verified on `master` in Entry 5).
 - **Final outcome**: Very useful plan. Code0 caught the cross-entity category deletion guard (`Budget` referencing `Category`) before implementation, and its route/threshold design aligned cleanly with the codebase.
 
 ---
@@ -100,9 +100,9 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   > Authorization: I found no cross-user access flaw in these paths."
 - **What was independently verified**:
   - Checked out pre-fix commit `2aac3f2`, applied the regression test from `009a328` (`rejects boolean amounts, sub-cent amounts (< 0.01), and impossible calendar dates`), and ran `npx jest tests/expenses.test.js`: **1 failed, 4 passed** — reproduced the boolean case (`amount: true` returned `201` instead of `400` at `tests/expenses.test.js:98`). The sub-cent, impossible-date, and reversed-range cases are covered by the same test and the validator changes in `762ccbc`.
-  - Checked out `009a328` (which includes fix `762ccbc`) and ran `npx jest tests/expenses.test.js`: **5/5 tests passed**. Kept finding 6 (`?page=999` returning empty `data`) as standard REST pagination behavior. Full output saved in `docs/verification/bug-repro-4-5.txt`.
-  - Ran full `server/` suite (`npm test`, `npm run lint`, `npm run format:check`): **5/5 suites, 25/25 tests passed**, lint & formatting clean.
-- **Final outcome**: High-value review. Three genuine validation bugs (boolean coercion, `0.01` min mismatch, calendar date rollover) and reversed date-range handling were reproduced with a failing test and fixed.
+  - Checked out `009a328` (which includes fix `762ccbc`) and ran `npx jest tests/expenses.test.js`: **5/5 tests passed**. Full output saved in `docs/verification/bug-repro-4-5.txt`.
+  - Finding 4 (timezone dependence) was not changed and is documented as a known limitation in `README.md` (UTC month boundaries); finding 6 (`?page=999` returning empty `data`) was kept as standard REST pagination behavior.
+- **Final outcome**: High-value review. Reproduced the boolean-amount bug with a failing test and fixed it together with the sub-cent, calendar-date, and reversed-range gaps in `762ccbc`. Finding 4 (timezone dependence) is documented under Known Limitations, and finding 6 (`?page=999`) was kept as intentional pagination behavior.
 
 ---
 
