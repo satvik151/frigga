@@ -77,12 +77,12 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   > Update server/src/services/categoryService.js so a category with any budget cannot be deleted, preventing dangling budget references; preserve the existing 409 behavior for categories in use.
   > Add server/tests/budgets.test.js ... Modify server/tests/categories.test.js to cover the category-deletion guard."
 - **What was independently verified**:
-  - Implemented Phase 3 (`budgets` + `dashboard` aggregation) and compared against Code0's plan.
-  - **Real differences noted**:
-    1. Code0 planned `PUT /api/budgets`, `GET /api/budgets`, `GET /api/budgets/status`, and `DELETE /api/budgets/:id`; the implementation includes all 4 and also aliases `POST /api/budgets` to `upsertBudget` for convenience.
-    2. `GET /api/budgets` and `GET /api/budgets/status` default `month` to the current UTC `YYYY-MM` when omitted (instead of requiring `?month=` on every call).
-    3. Status rows also include `_id` and `month`, and round `spent`, `remaining`, and `percentUsed` to 2 decimal places.
-    4. Code0's recommendation to add a `Budget.countDocuments()` deletion guard in `categoryService.js` and test it in `categories.test.js` was adopted directly.
+  - Compared Code0's plan against the implemented `server/src/services/budgetService.js`, `server/src/routes/budgetRoutes.js`, `server/src/validators/budgetValidator.js`, `server/src/services/categoryService.js`, and `server/tests/budgets.test.js`:
+    1. `budgetRoutes.js` implements all 4 planned routes (`PUT /api/budgets`, `GET /api/budgets`, `GET /api/budgets/status`, `DELETE /api/budgets/:id`) and also aliases `POST /api/budgets` to `upsertBudget`.
+    2. `budgetValidator.js` (`monthQuerySchema`) defaults `month` to the current UTC `YYYY-MM` via `getCurrentMonthUTC()` when omitted, rather than requiring `?month=` on every call.
+    3. `budgetService.js` (`getBudgetStatus`) matches Code0's UTC `[start, end)` range, budgeted-categories-only omission, and strict `> 80` / `> 100` thresholds, and additionally includes `_id` and `month` on each status row while rounding `spent`, `remaining`, and `percentUsed` to 2 decimal places.
+    4. `categoryService.js` implements the `Budget.countDocuments()` deletion guard (`409 Conflict`) and `categories.test.js` covers it as planned.
+    5. Phase 3 also added `dashboardService.js` (`getDashboardSummary`), which reuses `budgetService.getMonthRangeUTC` and `budgetService.getBudgetStatus`.
   - Ran `npm test` (`jest --runInBand`), `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 24/24 tests passed** (`auth`, `categories`, `expenses`, `budgets`, `dashboard`), lint & formatting clean.
 - **Final outcome**: Very useful plan. Code0 caught the cross-entity category deletion guard (`Budget` referencing `Category`) before implementation, and its route/threshold design aligned cleanly with the codebase.
 
@@ -102,9 +102,9 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   > 6. Out-of-range pages (`?page=999`) return `page: 999, totalPages: 1, data: []`.
   > Authorization: I found no cross-user access flaw in these paths."
 - **What was independently verified**:
-  - Added a reproducing test in `server/tests/expenses.test.js` (`rejects boolean amounts, sub-cent amounts (< 0.01), and impossible calendar dates`) and ran `npx jest tests/expenses.test.js`: **FAILED as expected** (`POST /api/expenses` with `amount: true` returned `201` instead of `400`).
-  - Fixed findings 1, 2, 3, and 5 in `server/src/validators/expenseValidator.js` (`strictAmountSchema`, `parseStrictDate`, `isValidCalendarDate`) and `server/src/services/expenseService.js` (strict date parsing + `startDate > endDate` 400 check). Kept finding 6 (`?page=999` returning empty `data`) as standard REST pagination behavior.
-  - Re-ran `npm test`, `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 25/25 tests passed**, lint & formatting clean.
+  - Checked out pre-fix commit `2aac3f2`, applied the new regression test from `009a328` (`rejects boolean amounts, sub-cent amounts (< 0.01), and impossible calendar dates`), and ran `npx jest tests/expenses.test.js`: **FAILED as expected** (1 failed, 4 passed — `POST /api/expenses` with `amount: true` returned `201` instead of `400` at `tests/expenses.test.js:98`).
+  - Checked out fix + test commits (`762ccbc` and `009a328`) implementing `strictAmountSchema`, `parseStrictDate`, `isValidCalendarDate`, and the `startDate > endDate` check, and ran `npx jest tests/expenses.test.js`: **5/5 tests passed**. Kept finding 6 (`?page=999` returning empty `data`) as standard REST pagination behavior.
+  - Ran full `server/` suite (`npm test`, `npm run lint`, `npm run format:check`): **5/5 suites, 25/25 tests passed**, lint & formatting clean.
 - **Final outcome**: High-value review. Three genuine validation bugs (boolean coercion, `0.01` min mismatch, calendar date rollover) and reversed date-range handling were reproduced with a failing test and fixed.
 
 ---
@@ -124,7 +124,7 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
   > 3. Align the budget validation minimum and message with `models/Budget.js:20-24`: require at least `0.01`, not merely a positive value.
   > Focused Jest/Supertest cases: extend `expenses.test.js` ownership test for updating an expense to another user's category, add `budgets.test.js` cases for `0.01`, `'25.50'`, `true`, `null`, `''`, `0`, `0.001`, and an upsert regression check."
 - **What was independently verified**:
-  - Added failing test `enforces strict numeric limits on budget upsert and preserves existing limit on invalid update` in `server/tests/budgets.test.js` and ran `npx jest tests/budgets.test.js`: **FAILED as expected** (`limit: true` returned `200` instead of `400`).
-  - Extracted `server/src/services/categoryAccess.js` (`ensureUserCategory`) and `server/src/validators/common.js` (`createStrictMoneySchema`, `objectIdRegex`), updated `expenseService.js`, `budgetService.js`, `expenseValidator.js`, and `budgetValidator.js`, and added the foreign-category update ownership test in `server/tests/expenses.test.js`.
-  - Re-ran `npm test`, `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 26/26 tests passed**, lint & formatting clean.
+  - Checked out pre-fix commit `57c6815`, applied the new regression test from `9cdc450` (`enforces strict numeric limits on budget upsert and preserves existing limit on invalid update`), and ran `npx jest tests/budgets.test.js`: **FAILED as expected** (1 failed, 3 passed — `PUT /api/budgets` with `limit: true` returned `200` instead of `400` at `tests/budgets.test.js:202`).
+  - Checked out refactor + test commits (`6d3f4e9` and `9cdc450`) extracting `server/src/services/categoryAccess.js` (`ensureUserCategory`) and `server/src/validators/common.js` (`createStrictMoneySchema`, `objectIdRegex`), updating `expenseService.js`, `budgetService.js`, `expenseValidator.js`, and `budgetValidator.js`, and ran `npx jest tests/budgets.test.js`: **4/4 tests passed**.
+  - Ran full `server/` suite (`npm test`, `npm run lint`, `npm run format:check`): **5/5 suites, 26/26 tests passed**, lint & formatting clean.
 - **Final outcome**: Clean, accurate refactor and bug fix. Eliminated service/validator duplication and closed the `budgetValidator.js` boolean/sub-cent coercion gap.
