@@ -88,11 +88,23 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
 ---
 
 ## Entry 4 — Checkpoint 4: Code Review of Expenses API
-- **Task**: Review expenses API for bugs and edge cases
-- **What I asked Code0**: PENDING
-- **What Code0 returned**: PENDING
-- **What was independently verified**: PENDING
-- **Final outcome**: PENDING
+- **Task**: Review the Expenses API for bugs, edge cases, and authorization flaws, reproduce findings with failing tests, and fix verified issues.
+- **What I asked Code0**:
+  > "Review the SpendWise expenses API (`server/src/validators/expenseValidator.js`, `server/src/services/expenseService.js`, `server/src/controllers/expenseController.js`, `server/src/routes/expenseRoutes.js`, and `server/src/models/Expense.js`) for bugs, edge cases, validation gaps, date/timezone issues, pagination edge cases, or authorization flaws. For each finding, cite the exact file and line numbers and explain how to reproduce it."
+- **What Code0 returned**:
+  > "I found these validation and edge-case issues:
+  > 1. Boolean amounts are silently accepted as numeric amounts — `server/src/validators/expenseValidator.js:8-13, 33`. Zod's number coercion converts `true` to `1`, which passes `.positive()`.
+  > 2. The API and model disagree on the minimum amount — `server/src/validators/expenseValidator.js:8-13, 33`; `server/src/models/Expense.js:7-10`. Zod accepts > 0 while Mongoose requires `0.01`.
+  > 3. Impossible calendar dates can be normalized instead of rejected — `server/src/validators/expenseValidator.js:22, 41, 59-60`; `server/src/services/expenseService.js:13-21, 51-63` (e.g. `2026-02-30` rolling over to March 2).
+  > 4. Timezone behavior depends on the input form and server timezone.
+  > 5. Reversed date ranges (`?startDate=2026-12-31&endDate=2026-01-01`) are accepted and return empty results instead of 400.
+  > 6. Out-of-range pages (`?page=999`) return `page: 999, totalPages: 1, data: []`.
+  > Authorization: I found no cross-user access flaw in these paths."
+- **What was independently verified**:
+  - Added a reproducing test in `server/tests/expenses.test.js` (`rejects boolean amounts, sub-cent amounts (< 0.01), and impossible calendar dates`) and ran `npx jest tests/expenses.test.js`: **FAILED as expected** (`POST /api/expenses` with `amount: true` returned `201` instead of `400`).
+  - Fixed findings 1, 2, 3, and 5 in `server/src/validators/expenseValidator.js` (`strictAmountSchema`, `parseStrictDate`, `isValidCalendarDate`) and `server/src/services/expenseService.js` (strict date parsing + `startDate > endDate` 400 check). Kept finding 6 (`?page=999` returning empty `data`) as standard REST pagination behavior.
+  - Re-ran `npm test`, `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 25/25 tests passed**, lint & formatting clean.
+- **Final outcome**: High-value review. Three genuine validation bugs (boolean coercion, `0.01` min mismatch, calendar date rollover) and reversed date-range handling were reproduced with a failing test and fixed.
 
 ---
 
