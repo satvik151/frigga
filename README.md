@@ -1,0 +1,195 @@
+# SpendWise — Expense & Budget Tracker
+
+## 1. Project Name & Description
+**SpendWise** is a full-stack MERN (MongoDB, Express, React, Node.js) personal finance application for tracking daily expenses, organizing spending into per-user categories, setting monthly category budgets with threshold alerts, and visualizing monthly spending trends on an interactive dashboard.
+
+---
+
+## 2. Features
+- **Authentication & Authorization**: User registration and login with `bcryptjs` password hashing, JWT bearer tokens, protected routes, auth rate limiting, and strict per-user data isolation.
+- **Per-User Categories**: Automatic seeding of 6 default categories (`Food`, `Transport`, `Rent`, `Entertainment`, `Health`, `Other`) on registration, plus custom category creation and deletion guards (blocks deleting categories referenced by expenses or budgets).
+- **Expenses Management**: Full CRUD with Zod validation, filtering by category, date range, and payment method (`cash`, `card`, `upi`, `other`), case-insensitive description search, sorting, and server-side pagination (`{ data, page, limit, total, totalPages }`).
+- **Monthly Budgets & Alerts**: Upsert monthly category limits (`YYYY-MM`), compute `spent`, `remaining`, and `percentUsed` via MongoDB aggregation, and flag categories over 80% (`Near Limit`) and over 100% (`Over Budget`).
+- **Analytics Dashboard**: Monthly summary stat cards, Spend by Category bar chart, Daily Spend Trend area chart (Recharts), Top 5 Expenses table, and Budget Status overview.
+- **Responsive React UI**: Client-side form validation, loading/empty/error states, and automatic logout on `401` responses.
+
+---
+
+## 3. Technologies
+- **Backend**: Node.js, Express 4, MongoDB, Mongoose 8, Zod, JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, `helmet`, `cors`, `express-rate-limit`, `morgan`, `dotenv`
+- **Frontend**: React 18, Vite 5, React Router 7, Recharts 2, Lucide Icons
+- **Testing & Tooling**: Jest, Supertest, `mongodb-memory-server`, Vitest, React Testing Library, ESLint, Prettier
+
+---
+
+## 4. Architecture
+
+```mermaid
+flowchart LR
+  Client["React + Vite Client\n(AuthContext, Pages, Recharts)"] -->|HTTPS / JSON + JWT| API["Express App\n(helmet, cors, morgan)"]
+  API --> AuthMW["protect + validate\n(JWT + Zod)"]
+  AuthMW --> Controllers["Controllers\n(asyncHandler)"]
+  Controllers --> Services["Services\n(Ownership + Aggregation)"]
+  Services --> Models["Mongoose Models\n(User, Category, Expense, Budget)"]
+  Models --> MongoDB[("MongoDB")]
+```
+
+### Folder Structure
+```text
+FriggaCloud/
+├── client/
+│   ├── src/
+│   │   ├── api/            # Fetch client with JWT header & 401 auto-logout
+│   │   ├── components/     # Layout, ProtectedRoute, BudgetProgress
+│   │   ├── context/        # AuthContext
+│   │   ├── pages/          # LoginPage, DashboardPage, ExpensesPage, ExpenseFormPage, BudgetsPage
+│   │   ├── test/           # Vitest + React Testing Library specs
+│   │   └── utils/          # Currency, date, and month formatting
+│   ├── .env.example
+│   └── package.json
+├── server/
+│   ├── src/
+│   │   ├── config/         # env.js, db.js
+│   │   ├── controllers/    # auth, category, expense, budget, dashboard
+│   │   ├── middleware/     # auth, validate, rateLimiter, errorHandler, notFound
+│   │   ├── models/         # User, Category, Expense, Budget
+│   │   ├── routes/         # Express route definitions
+│   │   ├── services/       # Business logic, categoryAccess, MongoDB aggregations
+│   │   ├── utils/          # ApiError, asyncHandler, seed.js
+│   │   ├── validators/     # Zod schemas + shared strict money/date validators
+│   │   ├── app.js          # Express app (exported for Supertest)
+│   │   └── server.js       # DB connection + HTTP listener
+│   ├── tests/              # Jest + Supertest + mongodb-memory-server specs
+│   ├── .env.example
+│   └── package.json
+└── docs/
+    ├── ARCHITECTURE.md
+    ├── INTERVIEW_NOTES.md
+    ├── CODE0_LOG.md
+    ├── code0/              # Checkpoint briefs (1–5)
+    └── screenshots/        # Browser verification screenshots
+```
+
+---
+
+## 5. Setup & Installation
+
+### Prerequisites
+- Node.js 18+ (tested on Node v26.13.1)
+- MongoDB 6+ (local `mongod` or MongoDB Atlas URI)
+
+### Steps
+1. **Install backend dependencies**:
+   ```bash
+   cd server
+   npm install
+   cp .env.example .env
+   ```
+   Update `server/.env` with your `MONGODB_URI` and a strong `JWT_SECRET`.
+
+2. **Install frontend dependencies**:
+   ```bash
+   cd ../client
+   npm install
+   cp .env.example .env
+   ```
+
+3. **Seed demo data (optional, requires running MongoDB)**:
+   ```bash
+   cd ../server
+   npm run seed
+   ```
+   Seeds `demo@spendwise.app` / `Password123!`, 6 default categories, 42 expenses across 3 months, and 5 budgets for the current month.
+
+---
+
+## 6. Running the App
+Start the backend and frontend in separate terminals:
+
+```bash
+# Terminal 1 — Backend (http://localhost:5000)
+cd server
+npm run dev
+
+# Terminal 2 — Frontend (http://localhost:5173)
+cd client
+npm run dev
+```
+
+---
+
+## 7. Screenshots
+> **Pending**: Browser screenshots (`docs/screenshots/dashboard.png`, `docs/screenshots/expenses.png`, `docs/screenshots/budgets.png`) were not captured in this session because Chrome remote debugging (`DevToolsActivePort`) was not active. Once Chrome remote debugging is enabled (`chrome://inspect/#remote-debugging`), re-run the browser capture to populate `docs/screenshots/`.
+
+---
+
+## 8. AI Development Experience — Code0
+SpendWise was built across five phased checkpoints using **Code0 (`frigga.code0`)** in VS Code alongside other AI tools used for scaffolding and test/documentation drafting. Every Code0 interaction was independently verified against the codebase and test suite in [docs/CODE0_LOG.md](docs/CODE0_LOG.md):
+
+- **Strengths observed**: Code0 produced accurate line-level traces (even falling back cleanly to direct file inspection when the Code Graph was not yet indexed), caught a subtle cross-entity category-deletion gap during planning, and identified three genuine validation bugs during code review (boolean amount coercion, `0.01` minimum mismatch, and calendar date rollover like `2026-02-30`) as well as duplicated helper/validator logic.
+- **Verification discipline**: Every Code0 claim was checked with `Select-String`, failing Jest reproduction tests before fixing, and full test/lint runs after each change.
+
+---
+
+## 9. Code0 Tasks (Summary of Logged Entries)
+Full verbatim records and verification outputs are in [docs/CODE0_LOG.md](docs/CODE0_LOG.md):
+
+1. **Checkpoint 1 — Understanding (Login Flow)**: Traced `POST /api/auth/login` and `GET /api/auth/me` across `app.js`, `authRoutes.js`, `rateLimiter.js`, `validate.js`, `authService.js`, `User.js`, and `errorHandler.js`; verified line numbers via `Select-String` and `auth.test.js` (10/10 passing).
+2. **Checkpoint 2 — Impact Analysis (Expense Model)**: Analyzed adding an optional `notes` field to `Expense.js`; verified all references across `Expense.js`, `expenseValidator.js`, `expenseService.js`, `categoryService.js`, and `expenses.test.js`.
+3. **Checkpoint 3 — Planning (Budgets Feature)**: Generated an implementation plan for `/api/budgets` and `/api/budgets/status` including the `Budget.countDocuments` guard in `categoryService.js`; compared plan vs. implementation and verified 24/24 backend tests passing.
+4. **Checkpoint 4 — Code Review (Expenses API)**: Identified boolean coercion (`amount: true`), `< 0.01` mismatch, `2026-02-30` date rollover, and reversed date-range queries; reproduced with a failing Jest test, fixed, and verified 25/25 tests passing.
+5. **Checkpoint 5 — Refactor & Bug Investigation**: Identified duplicated `ensureUserCategory` across `expenseService.js`/`budgetService.js` and the same boolean/sub-cent coercion gap in `budgetValidator.js`; reproduced with a failing test, extracted `categoryAccess.js` and `validators/common.js`, and verified 26/26 backend tests passing.
+
+---
+
+## API Reference
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | No | Health check (`{ status: "ok" }`) |
+| `POST` | `/api/auth/register` | No | Register user & seed default categories |
+| `POST` | `/api/auth/login` | No | Login & receive JWT |
+| `GET` | `/api/auth/me` | Yes | Get authenticated user profile |
+| `GET` | `/api/categories` | Yes | List user's categories |
+| `POST` | `/api/categories` | Yes | Create custom category |
+| `DELETE` | `/api/categories/:id` | Yes | Delete unused category |
+| `GET` | `/api/expenses` | Yes | List expenses (filters, search, sort, pagination) |
+| `POST` | `/api/expenses` | Yes | Create expense |
+| `GET` | `/api/expenses/:id` | Yes | Get single expense |
+| `PUT` | `/api/expenses/:id` | Yes | Update expense |
+| `DELETE` | `/api/expenses/:id` | Yes | Delete expense |
+| `GET` | `/api/budgets?month=YYYY-MM` | Yes | List monthly budgets |
+| `PUT` | `/api/budgets` | Yes | Upsert monthly category budget |
+| `GET` | `/api/budgets/status?month=YYYY-MM` | Yes | Monthly budget progress & >80% / >100% flags |
+| `DELETE` | `/api/budgets/:id` | Yes | Delete budget |
+| `GET` | `/api/dashboard?month=YYYY-MM` | Yes | Monthly spend summary, category breakdown, daily trend, top 5, budget status |
+
+All errors use `{ "error": { "message": "...", "details": [...] | null } }`.
+
+---
+
+## Testing
+
+```bash
+# Backend (Jest + Supertest + mongodb-memory-server)
+cd server
+npm test
+npm run lint
+npm run format:check
+
+# Frontend (Vitest + React Testing Library)
+cd client
+npm test
+npm run lint
+npm run format:check
+npm run build
+```
+
+---
+
+## Known Limitations
+- **JWT storage in `localStorage`**: Convenient for SPA development, though production deployments with higher XSS sensitivity should consider `HttpOnly` cookies.
+- **UTC month boundaries**: Budget status and dashboard aggregations bucket expenses using UTC `[YYYY-MM-01T00:00:00Z, nextMonthT00:00:00Z)`. Users in non-UTC timezones submitting local timestamps near midnight on month boundaries may see expenses bucketed by UTC date.
+- **No category rename endpoint**: Users can create and delete unused categories, but renaming an existing category is not yet exposed.
+- **Single currency (`USD`)**: Frontend formatting (`client/src/utils/format.js`) currently formats amounts in `USD` without per-user currency preferences.
+- **Local MongoDB service**: No persistent `mongod` service was running on port `27017` in the assessment environment, so live browser verification ran against an in-memory `mongodb-memory-server` instance while `seed.js` was linted/formatted and not executed against an external `mongod`.
