@@ -57,11 +57,33 @@ This log records genuine Code0 (`frigga.code0`) sessions and independent verific
 ---
 
 ## Entry 3 — Checkpoint 3: Planning the Budgets Feature
-- **Task**: Plan budgets feature with Code0 planning workflow
-- **What I asked Code0**: PENDING
-- **What Code0 returned**: PENDING
-- **What was independently verified**: PENDING
-- **Final outcome**: PENDING
+- **Task**: Use Code0's planning workflow to design the Budgets feature before implementation, then compare the plan with the actual implementation.
+- **What I asked Code0**:
+  > "Create an implementation plan for the Budgets feature in SpendWise (`server/`):
+  > 1. Monthly budget per category per user (already modeled in `server/src/models/Budget.js` with unique index on `{ user, category, month }`).
+  > 2. Endpoints to create/upsert a budget, list budgets for a given `month` (`YYYY-MM`), and delete a budget (strictly scoped to the authenticated user).
+  > 3. A budget status/summary endpoint for a given `month` that aggregates `Expense` spending per category and returns `spent`, `limit`, `remaining`, `percentUsed`, and flags categories over 80% (`isWarning`) and over 100% (`isOverBudget`).
+  > 4. Zod validation, service/controller/route structure matching `expenses` and `categories`, and Jest + Supertest integration tests."
+- **What Code0 returned**:
+  > "Keep the existing server/src/models/Budget.js schema and unique index. Add server/src/validators/budgetValidator.js, server/src/services/budgetService.js, server/src/controllers/budgetController.js, and server/src/routes/budgetRoutes.js, then mount the router in server/src/app.js. Use the existing protect, validate, asyncHandler, and ApiError patterns used by categories and expenses.
+  >
+  > Expose these authenticated routes:
+  > - PUT /api/budgets — upsert by the authenticated user, category, and month...
+  > - GET /api/budgets?month=YYYY-MM — return only the authenticated user's budgets for that month...
+  > - GET /api/budgets/status?month=YYYY-MM — aggregate the authenticated user's expenses over the UTC month interval [month start, next month start), grouped by category, and combine the totals with that user's budgets. Return one entry per budgeted category only; categories without budgets are omitted... Set isWarning only when usage is strictly greater than 80%, and isOverBudget only when it is strictly greater than 100%.
+  > - DELETE /api/budgets/:id — delete only where both _id and authenticated user match.
+  >
+  > Update server/src/services/categoryService.js so a category with any budget cannot be deleted, preventing dangling budget references; preserve the existing 409 behavior for categories in use.
+  > Add server/tests/budgets.test.js ... Modify server/tests/categories.test.js to cover the category-deletion guard."
+- **What was independently verified**:
+  - Implemented Phase 3 (`budgets` + `dashboard` aggregation) and compared against Code0's plan.
+  - **Real differences noted**:
+    1. Code0 planned `PUT /api/budgets`, `GET /api/budgets`, `GET /api/budgets/status`, and `DELETE /api/budgets/:id`; the implementation includes all 4 and also aliases `POST /api/budgets` to `upsertBudget` for convenience.
+    2. `GET /api/budgets` and `GET /api/budgets/status` default `month` to the current UTC `YYYY-MM` when omitted (instead of requiring `?month=` on every call).
+    3. Status rows also include `_id` and `month`, and round `spent`, `remaining`, and `percentUsed` to 2 decimal places.
+    4. Code0's recommendation to add a `Budget.countDocuments()` deletion guard in `categoryService.js` and test it in `categories.test.js` was adopted directly.
+  - Ran `npm test` (`jest --runInBand`), `npm run lint`, and `npm run format:check` in `server/`: **5/5 suites, 24/24 tests passed** (`auth`, `categories`, `expenses`, `budgets`, `dashboard`), lint & formatting clean.
+- **Final outcome**: Very useful plan. Code0 caught the cross-entity category deletion guard (`Budget` referencing `Category`) before implementation, and its route/threshold design aligned cleanly with the codebase.
 
 ---
 
