@@ -174,4 +174,40 @@ describe('Budgets API', () => {
     expect(delOwn.status).toBe(200);
     expect(delOwn.body).toEqual({ id: budgetId });
   });
+
+  it('enforces strict numeric limits on budget upsert and preserves existing limit on invalid update', async () => {
+    const { token, categories } = await setupUser('budget-strict@example.com');
+
+    // Valid string & minimum 0.01
+    const strRes = await request(app)
+      .put('/api/budgets')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ category: categories.Food, month: '2026-12', limit: '25.50' });
+    expect(strRes.status).toBe(200);
+    expect(strRes.body.data.limit).toBe(25.5);
+
+    const minRes = await request(app)
+      .put('/api/budgets')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ category: categories.Transport, month: '2026-12', limit: 0.01 });
+    expect(minRes.status).toBe(200);
+    expect(minRes.body.data.limit).toBe(0.01);
+
+    // Invalid limits: true, null, "", 0, 0.001
+    for (const invalidLimit of [true, null, '', 0, 0.001]) {
+      const badRes = await request(app)
+        .put('/api/budgets')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ category: categories.Food, month: '2026-12', limit: invalidLimit });
+      expect(badRes.status).toBe(400);
+      expect(badRes.body.error.message).toBe('Validation failed');
+    }
+
+    // Original limit remains unchanged after invalid update
+    const listRes = await request(app)
+      .get('/api/budgets?month=2026-12')
+      .set('Authorization', `Bearer ${token}`);
+    const foodBudget = listRes.body.data.find((b) => b.category.name === 'Food');
+    expect(foodBudget.limit).toBe(25.5);
+  });
 });

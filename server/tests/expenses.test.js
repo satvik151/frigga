@@ -187,6 +187,23 @@ describe('Expenses API', () => {
           paymentMethod: 'cash',
         });
       expect(crossCat.status).toBe(404);
+
+      // User B cannot update their own expense to reference User A's category
+      const ownB = await request(app)
+        .post('/api/expenses')
+        .set('Authorization', `Bearer ${userB.token}`)
+        .send({
+          amount: 20,
+          category: userB.categories.Food,
+          description: 'Own expense B',
+          date: '2026-12-02',
+          paymentMethod: 'cash',
+        });
+      const crossUpdate = await request(app)
+        .put(`/api/expenses/${ownB.body.data._id}`)
+        .set('Authorization', `Bearer ${userB.token}`)
+        .send({ category: userA.categories.Food });
+      expect(crossUpdate.status).toBe(404);
     });
   });
 
