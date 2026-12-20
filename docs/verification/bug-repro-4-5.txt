@@ -1,0 +1,130 @@
+=== Entry 4 Pre-Fix (2aac3f2 + 009a328 test) ===
+node.exe : FAIL tests/expenses.test.js
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAIL tests/expenses.test.js:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Expenses API
+    CRUD & Validation
+      v creates, reads, updates, and deletes an expense (223 ms)
+      v rejects invalid expense payloads with 400 (83 ms)
+      × rejects boolean amounts, sub-cent amounts (< 0.01), and impossible calendar dates (94 ms)
+    Ownership & Authorization
+      v prevents users from accessing, modifying, or using another user expenses/categories (179 ms)
+    Filtering, Search, Sorting & Pagination
+      v filters by category, paymentMethod, date range, search, sorts, and paginates (183 ms)
+
+  ? Expenses API › CRUD & Validation › rejects boolean amounts, sub-cent amounts (< 0.01), and impossible calendar 
+dates
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 201
+
+    [0m [90m  96 |[39m           paymentMethod[33m:[39m [32m'card'[39m[33m,[39m
+     [90m  97 |[39m         })[33m;[39m
+    [31m[1m>[22m[39m[90m  98 |[39m       
+expect(boolRes[33m.[39mstatus)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                              [31m[1m^[22m[39m
+     [90m  99 |[39m       
+expect(boolRes[33m.[39mbody[33m.[39merror[33m.[39mmessage)[33m.[39mtoBe([32m'Validation 
+failed'[39m)[33m;[39m
+     [90m 100 |[39m
+     [90m 101 |[39m       [36mconst[39m tinyRes [33m=[39m [36mawait[39m request(app)[0m
+
+      at Object.toBe (tests/expenses.test.js:98:30)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 passed, 5 total
+Snapshots:   0 total
+Time:        2.874 s, estimated 3 s
+Ran all test suites matching /tests\\expenses.test.js/i.
+
+=== Entry 4 Fix+Test (009a328) ===
+node.exe : PASS tests/expenses.test.js
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS tests/expenses.test.js:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Expenses API
+    CRUD & Validation
+      v creates, reads, updates, and deletes an expense (171 ms)
+      v rejects invalid expense payloads with 400 (85 ms)
+      v rejects boolean amounts, sub-cent amounts (< 0.01), and impossible calendar dates (99 ms)
+    Ownership & Authorization
+      v prevents users from accessing, modifying, or using another user expenses/categories (182 ms)
+    Filtering, Search, Sorting & Pagination
+      v filters by category, paymentMethod, date range, search, sorts, and paginates (134 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        2.547 s, estimated 3 s
+Ran all test suites matching /tests\\expenses.test.js/i.
+
+=== Entry 5 Pre-Fix (57c6815 + 9cdc450 test) ===
+node.exe : FAIL tests/budgets.test.js
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAIL tests/budgets.test.js:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Budgets API
+    v upserts a budget (create and update) and lists budgets for a month (164 ms)
+    v computes budget status with 80% warning and 100% over-budget flags and omits unbudgeted categories (170 ms)
+    v enforces validation, user isolation, and deletion (189 ms)
+    × enforces strict numeric limits on budget upsert and preserves existing limit on invalid update (99 ms)
+
+  ? Budgets API › enforces strict numeric limits on budget upsert and preserves existing limit on invalid update
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 200
+
+    [0m [90m 200 |[39m         [33m.[39m[36mset[39m([32m'Authorization'[39m[33m,[39m [32m`Bearer 
+${token}`[39m)
+     [90m 201 |[39m         [33m.[39msend({ category[33m:[39m categories[33m.[39m[33mFood[39m[33m,[39m 
+month[33m:[39m [32m'2026-12'[39m[33m,[39m limit[33m:[39m invalidLimit })[33m;[39m
+    [31m[1m>[22m[39m[90m 202 |[39m       expect(badRes[33m.[39mstatus)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                             [31m[1m^[22m[39m
+     [90m 203 |[39m       
+expect(badRes[33m.[39mbody[33m.[39merror[33m.[39mmessage)[33m.[39mtoBe([32m'Validation 
+failed'[39m)[33m;[39m
+     [90m 204 |[39m     }
+     [90m 205 |[39m[0m
+
+      at Object.toBe (tests/budgets.test.js:202:29)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 3 passed, 4 total
+Snapshots:   0 total
+Time:        2.564 s, estimated 3 s
+Ran all test suites matching /tests\\budgets.test.js/i.
+
+=== Entry 5 Refactor+Test (9cdc450) ===
+node.exe : PASS tests/budgets.test.js
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS tests/budgets.test.js:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Budgets API
+    v upserts a budget (create and update) and lists budgets for a month (169 ms)
+    v computes budget status with 80% warning and 100% over-budget flags and omits unbudgeted categories (163 ms)
+    v enforces validation, user isolation, and deletion (182 ms)
+    v enforces strict numeric limits on budget upsert and preserves existing limit on invalid update (125 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        2.616 s, estimated 3 s
+Ran all test suites matching /tests\\budgets.test.js/i.
+
